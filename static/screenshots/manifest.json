@@ -452,5 +452,66 @@
 		"caption_de": "Die eigenständige Wartungsseite (HTTP 503) mit dem Hinweistext der Verwaltung – auch auf öffentlichen Seiten.",
 		"caption_en": "The standalone maintenance page (HTTP 503) with the administrators’ note – on public pages, too.",
 		"route": "/p/…"
+	},
+	{
+		"file": "32e-maintenance-toggle.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Wartungsmodus einschalten (Ablauf)",
+		"title_en": "Switching on maintenance mode (walkthrough)",
+		"caption_de": "Haken bei „Wartungsmodus aktiv“ setzen, Hinweis eintragen, speichern – danach erscheint oben die Hinweisleiste.",
+		"caption_en": "Tick “Maintenance mode active”, enter a note, save – the notice bar then appears at the top.",
+		"route": "/admin/settings/general#maintenance"
+	},
+	{
+		"file": "33-sso-settings.webp",
+		"width": 1440,
+		"height": 1975,
+		"height_en": 1955,
+		"title_de": "Anmelde-Anbieter",
+		"title_en": "Sign-in providers",
+		"caption_de": "Einstellungen → Anmeldung: je Anbieter Client-ID und Client-Secret eintragen, „Aktiv“ einschalten und speichern. Die Rückruf-URL tragen Sie beim Anbieter ein. Unten lassen sich eigene OIDC-Anbieter hinzufügen.",
+		"caption_en": "Settings → Sign-in: enter the client ID and client secret per provider, turn on “Active” and save. Register the callback URL with the provider. Custom OIDC providers can be added at the bottom.",
+		"route": "/admin/settings/login"
+	},
+	{
+		"file": "33b-sso-oidc-dialog.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Eigenen OIDC-Anbieter hinzufügen",
+		"title_en": "Add a custom OIDC provider",
+		"caption_de": "Name (erscheint auf dem Knopf), Discovery-URL (nur https), Client-ID und – falls nötig – Client-Secret. Die Scopes „openid email profile“ sind vorbelegt.",
+		"caption_en": "Name (shown on the button), discovery URL (https only), client ID and – if required – client secret. The scopes “openid email profile” are pre-filled.",
+		"route": "/admin/settings/login"
+	},
+	{
+		"file": "33c-sso-login.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Anmeldeseite mit Anbietern",
+		"title_en": "Sign-in page with providers",
+		"caption_de": "Jeder aktive Anbieter bekommt einen Knopf „Weiter mit …“ unter dem Passwort-Formular.",
+		"caption_en": "Every active provider gets a “Continue with …” button below the password form.",
+		"route": "/login"
+	},
+	{
+		"file": "33d-sso-profile.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Verbundene Konten im Profil",
+		"title_en": "Linked accounts in the profile",
+		"caption_de": "Profil → Sicherheit, Karte „Verbundene Konten“: Hier verbindet jede Person ihr Konto mit einem Anbieter oder trennt die Verbindung wieder.",
+		"caption_en": "Profile → Security, “Linked accounts” card: here everyone links their account to a provider or removes the link again.",
+		"route": "/profile?tab=security"
+	},
+	{
+		"file": "33e-sso-enable.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Google als Anbieter einrichten (Ablauf)",
+		"title_en": "Setting up Google as a provider (walkthrough)",
+		"caption_de": "„Aktiv“ einschalten, Client-ID und Client-Secret aus der Google Cloud Console eintragen, speichern.",
+		"caption_en": "Turn on “Active”, enter the client ID and client secret from the Google Cloud Console, save.",
+		"route": "/admin/settings/login"
 	}
 ]

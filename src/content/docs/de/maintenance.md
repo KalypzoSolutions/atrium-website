@@ -30,6 +30,10 @@ Der Wartungsmodus ist aus zwei Gründen an:
 
 <DocShot name="32-maintenance-settings" lang="de" crop="460" />
 
+So sieht das Einschalten im Ablauf aus – nach dem Speichern erscheint oben die Hinweisleiste:
+
+<DocShot name="32e-maintenance-toggle" lang="de" />
+
 Zum Beenden nehmen Sie den Haken wieder heraus und speichern.
 
 > **Wichtig:** Schalten dürfen den Wartungsmodus nur Konten, die selbst das Recht `core.maintenance.access` haben (zusätzlich zu `core.settings.manage`). So kann sich niemand versehentlich selbst aussperren. Wer das Recht nicht hat, sieht die Karte nur zur Ansicht.
@@ -54,9 +58,11 @@ Berechtigte Konten sehen oben eine Hinweisleiste, damit niemand vergisst, den Mo
 
 <DocShot name="32c-maintenance-login" lang="de" caption="Die Anmeldeseite im Wartungsmodus." />
 
-**Alle übrigen Seiten** – interne Seiten bereits angemeldeter Personen, öffentliche Modulseiten (`/p/…`) und eingebettete Seiten (`/embed/…`) – zeigen eine eigene Wartungsseite mit Ihrem Hinweistext. Sie lädt keine Module und funktioniert deshalb auch während eines Updates. Wer schon angemeldet ist, wird nicht abgemeldet und arbeitet nach dem Ende der Wartung einfach weiter.
+**Alle übrigen Seiten** – interne Seiten bereits angemeldeter Personen, öffentliche Modulseiten (`/p/…`) und eingebettete Seiten (`/embed/…`) – zeigen eine eigene Wartungsseite: eine große Meldung „Wartungsarbeiten“ mit animierten Zahnrädern und darunter Ihr Hinweistext. Ist im Betriebssystem „Bewegung reduzieren“ eingestellt, stehen die Zahnräder still. In der Fußzeile führt „Anmeldung für berechtigte Konten“ zur Anmeldeseite.
 
-<DocShot name="32d-maintenance-page" lang="de" caption="Die Wartungsseite (HTTP 503). Nach einem Core-Update lautet der Text „… wird gerade aktualisiert und ist in wenigen Minuten wieder da“." />
+Die Seite lädt keine Module und keine externen Dateien und funktioniert deshalb auch während eines Updates. Wer schon angemeldet ist, wird nicht abgemeldet und arbeitet nach dem Ende der Wartung einfach weiter.
+
+<DocShot name="32d-maintenance-page" lang="de" caption="Die Wartungsseite (HTTP 503) mit Hinweistext. Nach einem Core-Update lautet die Überschrift „Gleich wieder da“, und die Seite lädt sich alle 20 Sekunden selbst neu, bis Atrium wieder bereit ist." />
 
 ## Was technisch passiert
 

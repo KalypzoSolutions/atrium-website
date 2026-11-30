@@ -30,6 +30,10 @@ Maintenance mode is on for one of two reasons:
 
 <DocShot name="32-maintenance-settings" lang="en" crop="460" />
 
+This is what switching it on looks like – after saving, the notice bar appears at the top:
+
+<DocShot name="32e-maintenance-toggle" lang="en" />
+
 To end it, untick the box and save.
 
 > **Important:** Only accounts that have the `core.maintenance.access` permission themselves (in addition to `core.settings.manage`) can switch maintenance mode. That way nobody can lock themselves out by accident. Without the permission, the card is read-only.
@@ -54,9 +58,11 @@ Authorised accounts see a bar at the top, so nobody forgets to switch the mode o
 
 <DocShot name="32c-maintenance-login" lang="en" caption="The sign-in page in maintenance mode." />
 
-**All other pages** – internal pages of people already signed in, public module pages (`/p/…`) and embedded pages (`/embed/…`) – show a standalone maintenance page with your note. It loads no modules and therefore also works during an update. People already signed in are not signed out and simply carry on once maintenance ends.
+**All other pages** – internal pages of people already signed in, public module pages (`/p/…`) and embedded pages (`/embed/…`) – show a standalone maintenance page: a large “Maintenance” message with animated gears and your note below it. If “reduce motion” is set in the operating system, the gears stand still. In the footer, “Sign-in for authorised accounts” leads to the sign-in page.
 
-<DocShot name="32d-maintenance-page" lang="en" caption="The maintenance page (HTTP 503). After a core update the text reads “… is being updated and will be back in a few minutes”." />
+The page loads no modules and no external files and therefore also works during an update. People already signed in are not signed out and simply carry on once maintenance ends.
+
+<DocShot name="32d-maintenance-page" lang="en" caption="The maintenance page (HTTP 503) with your note. After a core update the heading reads “Back in a moment” and the page reloads itself every 20 seconds until Atrium is ready again." />
 
 ## What happens technically
 

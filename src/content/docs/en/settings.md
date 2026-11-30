@@ -14,7 +14,7 @@ Everything business-related – email, storage, AI, PDF, appearance – is confi
 
 ## How settings work
 
-- **Tabs:** General, Design, Email delivery, Email layout, Storage, Notifications, AI, PDF and Modules. You only see the tabs you have permissions for.
+- **Tabs:** General, Design, Email delivery, Email layout, [Sign-in](/en/docs/sso), Storage, Notifications, AI, PDF and Modules. You only see the tabs you have permissions for.
 - **Search instead of clicking:** the search box on the `/admin` overview and global search (<kbd>Ctrl</kbd>+<kbd>K</kbd>) find individual settings directly, e.g. “SMTP”, “logo” or “IBAN”.
 - **Permissions:** viewing requires `core.settings.view`, changing requires `core.settings.manage`. The Storage tab requires `core.storage.manage`, the AI tab `core.ai.view` or `core.ai.manage`, the PDF templates `core.pdf.manage`.
 - **Secrets:** a stored password or key is only shown as “set – leave empty to keep”. If you leave the field empty, the old value stays.
