@@ -11,6 +11,7 @@ Atrium is built for handling personal data. This page summarizes how sign-in, pe
 ## Sign-in and sessions
 
 - Sign-in with email and password (Better Auth). **Self-registration is disabled** – administrators create accounts.
+- Optionally sign-in with Google, Microsoft, Discord, GitHub, GitLab or custom OIDC providers. It only leads into existing accounts (linked via the verified email address), and two-factor authentication still applies. Details: [Sign-in with external providers](/en/docs/sso).
 - Passwords must be 12–128 characters long.
 - **Two-factor authentication** via TOTP with backup codes, enabled in the profile.
 - Sessions last 7 days and are renewed after one day. Cookies are `HttpOnly`, `SameSite=Lax` and `Secure` over HTTPS. Users can view and revoke active sessions in their profile.

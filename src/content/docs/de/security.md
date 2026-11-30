@@ -11,6 +11,7 @@ Atrium ist für den Betrieb mit personenbezogenen Daten gebaut. Diese Seite fass
 ## Anmeldung und Sitzungen
 
 - Anmeldung per E-Mail und Passwort (Better Auth). **Selbstregistrierung ist deaktiviert** – Konten legen Administratoren an.
+- Optional Anmeldung über Google, Microsoft, Discord, GitHub, GitLab oder eigene OIDC-Anbieter. Sie führt nur in bestehende Konten (Verknüpfung über die bestätigte E-Mail-Adresse), und die Zwei-Faktor-Abfrage gilt auch hier. Details: [Anmeldung über externe Anbieter](/de/docs/sso).
 - Passwörter müssen 12–128 Zeichen lang sein.
 - **Zwei-Faktor-Authentifizierung** per TOTP mit Backup-Codes, aktivierbar im Profil.
 - Sitzungen gelten 7 Tage und werden nach einem Tag erneuert. Cookies sind `HttpOnly`, `SameSite=Lax` und bei HTTPS `Secure`. Im Profil sehen und widerrufen Sie aktive Sitzungen.

@@ -85,6 +85,35 @@ async function save(page, locale, file, route, opts = {}) {
 	if (locale === LOCALES[0]) manifest.push({ file, width: info.width, height: info.height, route });
 }
 
+// Animated WebP (plays like a GIF in <img>): one frame before and one after each step.
+// A step may return how long its frame stays (ms).
+async function saveAnim(page, locale, file, route, steps) {
+	const skip = ONLY && !ONLY.some((o) => file.startsWith(o));
+	const frames = [];
+	const delay = [];
+	const grab = async (ms) => {
+		if (skip) return;
+		frames.push(await page.screenshot());
+		delay.push(ms);
+	};
+	await page.waitForTimeout(600);
+	await grab(1400);
+	for (const step of steps) {
+		const ms = await step();
+		await page.waitForTimeout(400);
+		await grab(ms ?? 900);
+	}
+	if (skip) return;
+	delay[delay.length - 1] = 3000;
+	const dir = join(OUT, locale);
+	mkdirSync(dir, { recursive: true });
+	const info = await sharp(frames, { join: { animated: true } })
+		.webp({ quality: QUALITY, delay, loop: 0 })
+		.toFile(join(dir, `${file}.webp`));
+	console.log(`${locale}/${file}.webp ${info.width}x${info.pageHeight ?? info.height} (${frames.length} frames)`);
+	if (locale === LOCALES[0]) manifest.push({ file, width: 1440, height: 900, route });
+}
+
 // --- Demo data (idempotent) over the real REST API --------------------------------------------
 async function seed(request) {
 	const api = async (method, path, data) => {
@@ -428,6 +457,88 @@ async function shoot(browser, locale) {
 	await anon.context.close();
 
 	if (want('32')) await shootMaintenance(browser, locale);
+	if (want('33')) await shootSso(browser, locale);
+}
+
+// Sign-in via external providers (core ≥ PR #15). Fake client IDs; switched off again afterwards.
+async function shootSso(browser, locale) {
+	const admin = await openSession(browser, locale);
+	const { page } = admin;
+	await admin.go('/admin/settings/login');
+	if (!(await page.locator('input[name="id"][value="google"]').count())) {
+		console.warn('sign-in providers not available – skipping 33*');
+		await admin.context.close();
+		return;
+	}
+	const card = (id) => page.locator('form').filter({ has: page.locator(`input[name="id"][value="${id}"]`) });
+	const enable = async (id) => {
+		const c = card(id);
+		if ((await c.getByRole('switch').getAttribute('aria-checked')) !== 'true') await c.getByRole('switch').click();
+		await page.locator(`#${id}-clientId`).fill(`${id}-client-id-1234567890`);
+		await page.locator(`#${id}-secret`).fill('demo-secret');
+	};
+	const submit = async (id) => {
+		await card(id).locator('button[type="submit"]').click();
+		await page.getByText(L(locale, 'Gespeichert. Leer lassen, um es zu behalten.', 'Stored. Leave empty to keep it.')).first()
+			.waitFor({ timeout: 15_000 }).catch(() => {});
+	};
+	try {
+		// Animation: activate Google
+		await card('google').scrollIntoViewIfNeeded();
+		await page.evaluate(() => window.scrollBy(0, -120));
+		await saveAnim(page, locale, '33e-sso-enable', '/admin/settings/login', [
+			() => card('google').getByRole('switch').click(),
+			() => page.locator('#google-clientId').fill('google-client-id-1234567890'),
+			() => page.locator('#google-secret').fill('demo-secret'),
+			async () => {
+				await submit('google');
+				return 2500;
+			}
+		]);
+		for (const id of ['microsoft', 'github']) {
+			await enable(id);
+			await submit(id);
+		}
+		await admin.go('/admin/settings/login');
+		await save(page, locale, '33-sso-settings', '/admin/settings/login', { fullPage: true });
+
+		// OIDC dialog, filled but cancelled (an unreachable example URL would show as "not reachable")
+		await page.getByRole('button', { name: L(locale, 'Anbieter hinzufügen', 'Add provider') }).click();
+		const dlg = page.getByRole('dialog');
+		await dlg.locator('#oidc-name').fill('Keycloak');
+		await dlg.locator('#oidc-discovery').fill('https://id.musterverein.example/realms/main/.well-known/openid-configuration');
+		await dlg.locator('#oidc-client').fill('atrium');
+		await dlg.locator('#oidc-secret').fill('demo-secret');
+		await save(page, locale, '33b-sso-oidc-dialog', '/admin/settings/login');
+		await page.keyboard.press('Escape');
+
+		const anon = await openSession(browser, locale, { login: false });
+		await anon.go('/login');
+		await save(anon.page, locale, '33c-sso-login', '/login');
+		await anon.context.close();
+
+		await admin.go('/profile?tab=security');
+		await page.getByText(L(locale, 'Verbundene Konten', 'Linked accounts')).first().evaluate((el) => {
+			el.scrollIntoView({ block: 'start' });
+			window.scrollBy(0, -120);
+		}).catch((e) => console.warn(`linked accounts card not found: ${e.message}`));
+		await save(page, locale, '33d-sso-profile', '/profile?tab=security');
+	} finally {
+		await admin.go('/admin/settings/login');
+		for (const id of ['google', 'microsoft', 'github']) {
+			try {
+				const c = card(id);
+				if ((await c.getByRole('switch').getAttribute('aria-checked')) === 'true') await c.getByRole('switch').click();
+				await page.locator(`#${id}-clientId`).fill('');
+				if (await page.locator(`#${id}-clear`).count()) await page.locator(`#${id}-clear`).click();
+				await c.locator('button[type="submit"]').click();
+				await page.waitForTimeout(800);
+			} catch (e) {
+				console.warn(`could not reset provider ${id}: ${e.message}`);
+			}
+		}
+		await admin.context.close();
+	}
 }
 
 // Maintenance mode (core ≥ PR #14): switched on through the REST API, always switched off again afterwards
@@ -446,6 +557,31 @@ async function shootMaintenance(browser, locale) {
 				}
 			})
 		});
+	// Animation: switch it on in the UI; the banner appears after reloading
+	if (want('32e')) {
+		await admin.go('/admin/settings/general');
+		const card = admin.page.locator('#maintenance');
+		if (await card.count()) {
+			await card.evaluate((el) => {
+				el.scrollIntoView({ block: 'start' });
+				window.scrollBy(0, -24);
+			});
+			await saveAnim(admin.page, locale, '32e-maintenance-toggle', '/admin/settings/general#maintenance', [
+				() => card.getByRole('checkbox').or(card.getByRole('switch')).first().click(),
+				() => card.locator('textarea, input[type="text"]').first()
+					.fill(L(locale, 'Voraussichtlich bis 18 Uhr wieder erreichbar.', 'Expected to be back by 6 pm.')),
+				async () => {
+					await card.locator('button[type="submit"]').click();
+					await admin.page.waitForTimeout(1500);
+					return 1500;
+				},
+				async () => {
+					await admin.go('/dashboard');
+					return 3000;
+				}
+			]);
+		}
+	}
 	const res = await setMaintenance(true);
 	if (res.status() >= 400) {
 		console.warn(`maintenance mode not available (${res.status()}) – skipping 32*`);

@@ -14,7 +14,7 @@ Alles Fachliche – E-Mail, Speicher, KI, PDF, Erscheinungsbild – stellen Sie 
 
 ## So funktionieren die Einstellungen
 
-- **Reiter:** Allgemein, Design, E-Mail-Versand, E-Mail-Layout, Speicher, Benachrichtigungen, KI, PDF und Module. Sie sehen nur die Reiter, für die Sie Rechte haben.
+- **Reiter:** Allgemein, Design, E-Mail-Versand, E-Mail-Layout, [Anmeldung](/de/docs/sso), Speicher, Benachrichtigungen, KI, PDF und Module. Sie sehen nur die Reiter, für die Sie Rechte haben.
 - **Suchen statt Klicken:** Das Suchfeld auf der Übersicht `/admin` und die globale Suche (<kbd>Strg</kbd>+<kbd>K</kbd>) finden einzelne Einstellungen direkt, z. B. „SMTP“, „Logo“ oder „IBAN“.
 - **Rechte:** Ansehen erfordert `core.settings.view`, Ändern `core.settings.manage`. Der Speicher-Reiter verlangt `core.storage.manage`, der KI-Reiter `core.ai.view` bzw. `core.ai.manage`, die PDF-Vorlagen `core.pdf.manage`.
 - **Secrets:** Ein gespeichertes Passwort oder einen Schlüssel sehen Sie nur als „gesetzt – leer lassen, um beizubehalten“. Lassen Sie das Feld leer, bleibt der alte Wert.
