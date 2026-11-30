@@ -461,6 +461,15 @@ async function shoot(browser, locale) {
 }
 
 // Sign-in via external providers (core ≥ PR #15). Fake client IDs; switched off again afterwards.
+/** Zeile „Wert beim Anbieter → Rolle“ ergänzen und die erste Rolle wählen. */
+async function addMapping(scope, value) {
+	const page = scope.page();
+	await scope.getByRole('button', { name: /Zuordnung hinzufügen|Add mapping/ }).click();
+	await scope.locator('input[name="mapValue"]').last().fill(value);
+	await scope.locator('div:has(> input[name="mapRole"])').last().locator('[data-slot="select-trigger"]').click();
+	await page.getByRole('option').first().click();
+}
+
 async function shootSso(browser, locale) {
 	const admin = await openSession(browser, locale);
 	const { page } = admin;
@@ -509,8 +518,38 @@ async function shootSso(browser, locale) {
 		await dlg.locator('#oidc-discovery').fill('https://id.musterverein.example/realms/main/.well-known/openid-configuration');
 		await dlg.locator('#oidc-client').fill('atrium');
 		await dlg.locator('#oidc-secret').fill('demo-secret');
+		// Knopf: Icon und eigene Beschriftung (Vorschau im Dialog; ab Core mit PR #20)
+		const hasButtonSettings = (await dlg.locator('#oidc-icon').count()) > 0;
+		if (hasButtonSettings) {
+			await dlg.locator('#oidc-icon').click();
+			await page.getByRole('searchbox').or(page.locator('[data-slot="popover-content"] input')).first().fill('school');
+			await page.locator('[data-slot="popover-content"] [role="gridcell"], [data-slot="popover-content"] button[aria-label]').first().click();
+			await dlg.locator('#oidc-label').fill(L(locale, 'Mit Vereinskonto anmelden', 'Sign in with club account'));
+		}
 		await save(page, locale, '33b-sso-oidc-dialog', '/admin/settings/login');
+		if (hasButtonSettings) {
+			// Rollen aus dem Gruppen-Claim
+			await dlg.locator('#oidc-claim').fill('groups');
+			await addMapping(dlg, '/vorstand');
+			await dlg.getByText(L(locale, 'Rollen vom Anbieter übernehmen', 'Take over roles from the provider')).evaluate((el) =>
+				el.scrollIntoView({ block: 'center' })
+			);
+			await save(page, locale, '33f-sso-oidc-roles', '/admin/settings/login');
+		}
 		await page.keyboard.press('Escape');
+
+		// Discord: Serverrollen → Rollen (nicht gespeichert)
+		if (await page.locator('#discord-guild').count()) {
+			const dc = card('discord');
+			await page.locator('#discord-guild').fill('112233445566778899');
+			await addMapping(dc, '998877665544332211');
+			await dc.evaluate((el) => {
+				el.scrollIntoView({ block: 'start' });
+				window.scrollBy(0, -80);
+			});
+			await save(page, locale, '33g-sso-discord-roles', '/admin/settings/login');
+			await admin.go('/admin/settings/login');
+		}
 
 		const anon = await openSession(browser, locale, { login: false });
 		await anon.go('/login');

@@ -73,6 +73,11 @@ For Keycloak, Authentik, Okta, Zitadel and the like, click **Add provider** unde
 | **Client ID** | from the client at the provider |
 | **Client secret** | leave empty for public clients (PKCE) |
 | **Scopes** | pre-filled with `openid email profile`, separated by spaces |
+| **Icon** | symbol on the sign-in button, chosen from the icon library; a key if none is selected |
+| **Button label** | custom text for the button, e.g. “Sign in with club account”; empty = “Continue with &lt;name&gt;” |
+| **Groups claim** | where the groups for the [role mapping](#taking-over-roles-from-the-provider) come from (see below) |
+
+The **preview** in the dialog shows the button exactly as it appears on the sign-in page.
 
 <DocShot name="33b-sso-oidc-dialog" lang="en" />
 
@@ -80,9 +85,41 @@ After saving, the row shows the callback URL (`…/api/auth/callback/oidc-<id>`)
 
 The provider must report the email address in the ID token as verified (`email_verified`). In Keycloak this means the person's email address is marked as verified in the realm.
 
+## Taking over roles from the provider
+
+Atrium can assign roles automatically – depending on which **group**, **team** or **Discord server role** a person has at the provider. Every provider card (except Google) and the custom OIDC dialog have a section **Take over roles from the provider**: each row holds a **value at the provider** and the **role** in Atrium.
+
+| Provider | Value at the provider | Also required |
+|---|---|---|
+| **Discord** | ID of a server role, or the **server ID** itself for “every member of the server” | Field **Discord server ID** in the card |
+| **GitHub** | Organisation (`my-org`) or team (`my-org/team-slug`) | The organisation must grant the OAuth app access (organisation → Settings → Third-party access) |
+| **GitLab** | Group path, e.g. `my-group/subgroup` | – |
+| **Microsoft** | Group object ID or app role | In Entra, enable the groups claim under **Token configuration** or create and assign **App roles** |
+| **Custom OIDC provider** | Value from the **groups claim**, e.g. `/board` | The provider must put the claim into the ID token or userinfo |
+| Google | – | Not possible (groups are only available through the Google Workspace Admin API) |
+
+<DocShot name="33g-sso-discord-roles" lang="en" />
+
+**Finding Discord IDs:** enable **Developer Mode** in Discord under **Settings → Advanced**. Afterwards a right-click on the server or on a role (Server Settings → Roles) copies its ID.
+
+**Groups claim for custom OIDC providers:** empty means `groups`. Write nested claims with a dot, e.g. `realm_access.roles` for Keycloak realm roles. In Keycloak, a mapper of type “Group Membership” (token claim name `groups`) delivers groups as paths such as `/board`.
+
+<DocShot name="33f-sso-oidc-roles" lang="en" />
+
+### How syncing works
+
+- **On every sign-in** through the provider (and when linking in the profile) Atrium fetches the current groups or roles. Matching roles are assigned, roles that no longer match are removed. Case does not matter.
+- **Manually assigned roles stay untouched.** If someone has a role both manually and via the provider, it stays even when the group at the provider goes away.
+- **Provider unreachable?** The previous roles stay; sign-in still works.
+- **Mapping removed or provider disabled:** the roles granted through it are removed as soon as you save. When a person unlinks the provider in their profile, its roles are removed as well.
+- **No privilege escalation:** only someone who holds all permissions of a role can newly map it.
+- **Additional permission at the provider:** as soon as mappings exist, Atrium requests more access (Discord `guilds.members.read`, GitHub `read:org`, GitLab `openid`). People confirm this once on their next sign-in.
+
+> **Note:** Roles from the provider and the button icon and label are available from the core version with [PR #20](https://github.com/KalypzoSolutions/kalypzo-atrium/pull/20) onwards.
+
 ## Signing in
 
-Every active provider gets a **Continue with …** button on the sign-in page. A click redirects to the provider; after confirming there, the person lands back in Atrium – with two-factor authentication turned on, at the code step first.
+Every active provider gets a **Continue with …** button on the sign-in page – for custom OIDC providers with the chosen icon and, if set, the custom label. A click redirects to the provider; after confirming there, the person lands back in Atrium – with two-factor authentication turned on, at the code step first.
 
 <DocShot name="33c-sso-login" lang="en" />
 
