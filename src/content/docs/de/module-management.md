@@ -71,6 +71,8 @@ Die Installation ist **gesperrt**, wenn zum Beispiel die Core-Version nicht pass
 
 Nach dem Bestätigen baut der Server **nicht** die ganze Anwendung neu, sondern kompiliert nur die neuen oder geänderten Module – einzeln, in wenigen Sekunden je Modul. Dabei installiert er die eigenen npm-Pakete der Module (ohne Install-Skripte) und bündelt sie ins Modul. Danach startet er die App probeweise mit der neuen Modulliste, schaltet um, startet kurz neu und prüft die Health. Die Seite zeigt den Fortschritt (Wartet, Baut, Prüft, Startet neu) und aktualisiert sich selbst. Die Ausfallzeit entspricht einem Neustart von wenigen Sekunden; schlägt etwas fehl, bleibt die vorige Modulliste in Betrieb.
 
+<DocShot name="04d-module-install-progress" lang="de" crop="660" />
+
 Anschließend stehen die Module unter **Installiert** bereit – zunächst deaktiviert. Aktivieren Sie sie dort (siehe [Installierte Module](#installierte-module)).
 
 > **Tipp:** Das Kompilieren braucht samt laufender App rund 1 GB Arbeitsspeicher; die mitgelieferten Compose-Dateien erlauben der App 2 GB. Für ausgehende Verbindungen müssen `api.github.com`, `codeload.github.com` und bei Modulen mit eigenen Paketen `registry.npmjs.org` erreichbar sein.
@@ -111,6 +113,8 @@ Der Reiter **Installiert** listet alle Module im aktuellen Build mit Version, He
 
 Das Ergebnis erscheint als Zusammenfassung („… erfolgreich, … fehlgeschlagen“); Fehler werden je Modul angezeigt.
 
+<DocShot name="03b-module-bulk" lang="de" />
+
 ### Zustände „Defekt“ und „Nicht installiert“
 
 Unter **Nicht geladen** zeigt Atrium Module, die nicht laufen – Ihre Daten bleiben dabei erhalten:
@@ -139,6 +143,8 @@ Module, die direkt im Build enthalten sind (Herkunft „im Build enthalten“), 
 ## Marktplatz
 
 Der Reiter **Marktplatz** zeigt den öffentlichen Modulkatalog direkt in Atrium – mit Suche und Filtern wie auf der [Website](/de/marktplatz). Ein Installationslink öffnet den Reiter **Installieren** mit vorbelegter Quelle; danach geht es weiter wie unter [Module installieren](#module-installieren).
+
+<DocShot name="03c-module-marketplace" lang="de" />
 
 > **Warnung:** Ein Eintrag im Marktplatz ist **keine Sicherheitsprüfung**. Prüfen Sie Quelle und Vorschau vor jeder Installation.
 

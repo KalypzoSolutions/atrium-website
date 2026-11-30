@@ -181,7 +181,7 @@ export const de = {
 				},
 				{
 					title: 'Vorschau prüfen & installieren',
-					text: 'Module auswählen, Vorschau mit Version, Abhängigkeiten und Commit prüfen, installieren und nach dem Neubau aktivieren.'
+					text: 'Module auswählen, Vorschau mit Version, Abhängigkeiten und Commit prüfen, installieren und nach dem kurzen Neustart aktivieren.'
 				}
 			],
 			docsManagement: 'Module verwalten',

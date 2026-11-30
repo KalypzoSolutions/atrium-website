@@ -181,7 +181,7 @@ export const en: typeof de = {
 				},
 				{
 					title: 'Review the preview & install',
-					text: 'Select the modules, review the preview with version, dependencies and commit, install and enable them after the rebuild.'
+					text: 'Select the modules, review the preview with version, dependencies and commit, install and enable them after the brief restart.'
 				}
 			],
 			docsManagement: 'Managing modules',

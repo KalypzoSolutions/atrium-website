@@ -14,7 +14,7 @@
 //                    (default https://github.com/KalypzoSolutions/atrium-basic-modules/tree/main/modules)
 //   PREVIEW_MODULES  module ids ticked for the install-preview shot (default whiteboard)
 //   INSTALL_MODULES  module ids to really install first, e.g. events,tasks,notes,files (default none).
-//                    The supervisor rebuilds the app for each batch (several minutes each).
+//                    The supervisor compiles the modules and restarts briefly (seconds per module).
 //   ONLY             comma-separated file prefixes to (re)capture, e.g. 02,03
 //   TOOLS_DIR        folder whose node_modules contains `playwright` and `sharp` (default: resolve normally)
 //   WEBP_QUALITY     default 82
@@ -214,8 +214,8 @@ async function previewModules(page, locale, ids) {
 	await page.locator('#install-accept').waitFor({ timeout: 120_000 });
 }
 
-// Optional: really install modules (the supervisor rebuilds and restarts the app, takes minutes).
-// Captures the rebuild progress as 04d-module-install-progress in the given locale.
+// Optional: really install modules (the supervisor compiles them and restarts the app briefly).
+// Captures the install progress as 04d-module-install-progress in the given locale.
 async function installModules(browser, locale, ids) {
 	if (!ids.length) return;
 	const { context, page, go } = await openSession(browser, locale);
@@ -256,6 +256,17 @@ async function shoot(browser, locale) {
 
 	await go('/admin/modules');
 	await save(page, locale, '03-modules', '/admin/modules');
+	if (want('03b')) try {
+		// selection only – no bulk action is run
+		await page.locator('#select-all-modules').click();
+		await save(page, locale, '03b-module-bulk', '/admin/modules');
+		await page.locator('#select-all-modules').click();
+	} catch (e) {
+		console.warn(`bulk selection failed: ${e.message}`);
+	}
+
+	await go('/admin/modules/marketplace');
+	await save(page, locale, '03c-module-marketplace', '/admin/modules/marketplace', { wait: 1500 });
 
 	await go('/admin/modules/install');
 	await save(page, locale, '04-module-install', '/admin/modules/install');

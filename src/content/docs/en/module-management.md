@@ -71,6 +71,8 @@ Installation is **blocked** if, for example, the core version doesn’t match, a
 
 After you confirm, the server does **not** rebuild the whole application; it only compiles the new or changed modules – individually, in a few seconds per module. In doing so, it installs the modules' own npm packages (without install scripts) and bundles them into the module. It then starts a trial run of the app with the new module list, switches over, restarts briefly and checks the health. The page shows the progress (Queued, Building, Verifying, Restarting) and updates itself. Downtime is that of a restart, a few seconds; if anything fails, the previous module list stays in service.
 
+<DocShot name="04d-module-install-progress" lang="en" crop="660" />
+
 Afterwards the modules are available under **Installed** – disabled at first. Enable them there (see [Installed modules](#installed-modules)).
 
 > **Tip:** compiling needs about 1 GB of memory including the running app; the bundled Compose files allow the app 2 GB. Outbound access to `api.github.com`, `codeload.github.com` and, for modules with their own packages, `registry.npmjs.org` is required.
@@ -111,6 +113,8 @@ Use the checkboxes in front of the modules (or **Select all**) to select up to *
 
 The result appears as a summary (“… succeeded, … failed”); errors are shown per module.
 
+<DocShot name="03b-module-bulk" lang="en" />
+
 ### “Broken” and “Not installed”
 
 Under **Not loaded** Atrium shows modules that are not running – your data is kept:
@@ -139,6 +143,8 @@ Modules included directly in the build (origin “included in the build”) are 
 ## Marketplace
 
 The **Marketplace** tab shows the public module catalog directly in Atrium – with search and filters as on the [website](/en/marketplace). An installation link opens the **Install** tab with the source pre-filled; from there, continue as described under [Installing modules](#installing-modules).
+
+<DocShot name="03c-module-marketplace" lang="en" />
 
 > **Warning:** A marketplace listing is **not a security review**. Check the source and the preview before every installation.
 
