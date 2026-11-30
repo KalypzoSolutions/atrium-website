@@ -166,6 +166,7 @@ This reference lists all core permissions, grouped by topic. The permissions of 
 | `core.system.backup` | Export and import backups (admin-level) |
 | `core.system.reset` | Reset data areas (admin-level) |
 | `core.privacy.export` | GDPR data export (admin-level) |
+| `core.maintenance.access` | Sign in and work during maintenance, switch [maintenance mode](/en/docs/maintenance) |
 
 ## Recommendations
 

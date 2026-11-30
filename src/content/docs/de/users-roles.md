@@ -166,6 +166,7 @@ Diese Referenz listet alle Rechte des Core, nach Themen gegliedert. Die Rechte i
 | `core.system.backup` | Datensicherung exportieren und importieren (admin-gleich) |
 | `core.system.reset` | Datenbereiche zurücksetzen (admin-gleich) |
 | `core.privacy.export` | Datenauskunft nach DSGVO (admin-gleich) |
+| `core.maintenance.access` | Während der Wartung anmelden und arbeiten, [Wartungsmodus](/de/docs/maintenance) schalten |
 
 ## Empfehlungen
 

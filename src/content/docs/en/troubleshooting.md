@@ -30,7 +30,8 @@ curl -i https://intern.example.org/api/v1/health
 | Error about `ORIGIN` | `ORIGIN` is required in production and must start with `https://` (except `localhost`/`127.0.0.1`). |
 | Service doesn't start, error about `cpus` | A `*_CPUS` value is larger than the host's number of CPU cores. Lower it. |
 | No administrator created | `INITIAL_ADMIN_EMAIL`/`INITIAL_ADMIN_PASSWORD` are missing, the password is shorter than 12 characters, or an administrator already exists. |
-| Modules briefly unavailable after an update | The supervisor recompiles installed modules for the new core version – usually in under a minute. The app itself is available right away; affected modules answer with `503` in the meantime. See [Updates](/en/docs/updates#installed-modules-and-core-versions). |
+| Modules briefly unavailable after an update | The supervisor recompiles installed modules for the new core version – usually in under a minute. Meanwhile [maintenance mode](/en/docs/maintenance) is on automatically: accounts with `core.maintenance.access` keep working (affected modules answer with `503`), everyone else sees the maintenance page. See [Updates](/en/docs/updates#installed-modules-and-core-versions). |
+| Everyone sees “Maintenance” | [Maintenance mode](/en/docs/maintenance) is on. Sign in with an account that has `core.maintenance.access` and switch it off under **Settings → General**. If it stays on after an update, a module is still “being prepared” – check the log under **Administration → Modules**. |
 
 ### Backup service is "unhealthy"
 

@@ -36,6 +36,12 @@ Alles Fachliche – E-Mail, Speicher, KI, PDF, Erscheinungsbild – stellen Sie 
 | **Datenschutzerklärung (URL), Impressum (URL)** | Links in der Fußzeile der Anmeldeseite und aller öffentlichen Seiten. Fehlt ein Link, weist die Seite darauf hin. |
 | **Person informieren, wenn die Verwaltung als sie handelt** | E-Mail an die Person beim Start von „Als Person handeln“ |
 
+### Wartungsmodus
+
+Die Karte **Wartungsmodus** sperrt Atrium für alle Konten ohne das Recht `core.maintenance.access`; optional mit einem Hinweistext für die Wartungsseite. Schalten dürfen ihn nur Konten mit diesem Recht. Details: [Wartungsmodus](/de/docs/maintenance).
+
+<DocShot name="32-maintenance-settings" lang="de" crop="460" />
+
 ### Aufbewahrungsfristen
 
 Ebenfalls im Reiter **Allgemein** legen Sie fest, wie lange Protokolle erhalten bleiben. Der tägliche Job `core.housekeeping` setzt diese Fristen durch. Legen Sie sie passend zu Ihrem Verarbeitungsverzeichnis fest (Hintergrund unter [Datenschutz → Aufbewahrungsfristen](/de/docs/privacy#aufbewahrungsfristen)):

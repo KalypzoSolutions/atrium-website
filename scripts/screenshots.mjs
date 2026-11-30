@@ -426,6 +426,55 @@ async function shoot(browser, locale) {
 	await anon.go('/forgot-password');
 	await save(anon.page, locale, '27-forgot-password', '/forgot-password');
 	await anon.context.close();
+
+	if (want('32')) await shootMaintenance(browser, locale);
+}
+
+// Maintenance mode (core ≥ PR #14): switched on through the REST API, always switched off again afterwards
+async function shootMaintenance(browser, locale) {
+	const admin = await openSession(browser, locale);
+	const setMaintenance = (on) =>
+		admin.page.request.fetch(`${BASE}/api/v1/settings`, {
+			method: 'PUT',
+			headers: { origin: BASE, 'content-type': 'application/json' },
+			data: JSON.stringify({
+				values: {
+					'core.maintenance.enabled': on,
+					'core.maintenance.message': on
+						? L(locale, 'Voraussichtlich bis 18 Uhr wieder erreichbar.', 'Expected to be back by 6 pm.')
+						: ''
+				}
+			})
+		});
+	const res = await setMaintenance(true);
+	if (res.status() >= 400) {
+		console.warn(`maintenance mode not available (${res.status()}) – skipping 32*`);
+		await admin.context.close();
+		return;
+	}
+	try {
+		// The setting is cached per process for up to 3 s
+		await admin.page.waitForTimeout(3500);
+		await admin.go('/admin/settings/general');
+		await admin.page.locator('#maintenance').evaluate((el) => {
+			el.scrollIntoView({ block: 'start' });
+			window.scrollBy(0, -24);
+		});
+		await save(admin.page, locale, '32-maintenance-settings', '/admin/settings/general#maintenance');
+		await admin.go('/dashboard');
+		await save(admin.page, locale, '32b-maintenance-banner', '/dashboard');
+
+		const anon = await openSession(browser, locale, { login: false });
+		await anon.go('/login');
+		await save(anon.page, locale, '32c-maintenance-login', '/login');
+		// Any page except sign-in, e.g. a public module page, shows the standalone maintenance page
+		await anon.go('/p/website/');
+		await save(anon.page, locale, '32d-maintenance-page', '/p/…');
+		await anon.context.close();
+	} finally {
+		await setMaintenance(false);
+		await admin.context.close();
+	}
 }
 
 // One browser per UI language so native controls (date inputs, file picker) match it
