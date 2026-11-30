@@ -73,6 +73,11 @@ Für Keycloak, Authentik, Okta, Zitadel & Co. klicken Sie unter **Eigene OIDC-An
 | **Client-ID** | aus dem Client beim Anbieter |
 | **Client-Secret** | leer lassen bei öffentlichen Clients (PKCE) |
 | **Scopes** | vorbelegt mit `openid email profile`, durch Leerzeichen getrennt |
+| **Icon** | Symbol auf dem Knopf der Anmeldeseite, frei wählbar aus der Icon-Bibliothek (Suche auch mit deutschen Begriffen); ohne Auswahl ein Schlüssel |
+| **Knopf-Beschriftung** | eigener Text für den Knopf, z. B. „Mit Vereinskonto anmelden“; leer = „Weiter mit &lt;Name&gt;“ |
+| **Gruppen-Claim** | woher die Gruppen für die [Rollen-Zuordnung](#rollen-vom-anbieter-übernehmen) kommen (siehe unten) |
+
+Die **Vorschau** im Dialog zeigt den Knopf so, wie er auf der Anmeldeseite erscheint.
 
 <DocShot name="33b-sso-oidc-dialog" lang="de" />
 
@@ -80,9 +85,41 @@ Nach dem Speichern zeigt die Zeile die Rückruf-URL (`…/api/auth/callback/oidc
 
 Der Anbieter muss die E-Mail-Adresse im ID-Token als bestätigt melden (`email_verified`). Bei Keycloak heißt das: Die E-Mail-Adresse der Person ist im Realm als verifiziert markiert.
 
+## Rollen vom Anbieter übernehmen
+
+Atrium kann Rollen automatisch vergeben – abhängig davon, in welcher **Gruppe**, welchem **Team** oder mit welcher **Discord-Serverrolle** eine Person beim Anbieter ist. Jede Anbieter-Karte (außer Google) und der Dialog eigener OIDC-Anbieter hat dafür den Bereich **Rollen vom Anbieter übernehmen**: Pro Zeile tragen Sie einen **Wert beim Anbieter** ein und wählen die **Rolle** in Atrium.
+
+| Anbieter | Wert beim Anbieter | Zusätzlich nötig |
+|---|---|---|
+| **Discord** | ID einer Serverrolle, oder die **Server-ID** selbst für „jedes Mitglied des Servers“ | Feld **Discord-Server-ID** in der Karte |
+| **GitHub** | Organisation (`meine-org`) oder Team (`meine-org/team-slug`) | Die Organisation muss der OAuth-App den Zugriff erlauben (Organisation → Settings → Third-party access) |
+| **GitLab** | Gruppenpfad, z. B. `meine-gruppe/untergruppe` | – |
+| **Microsoft** | Gruppen-Objekt-ID oder App-Rolle | In Entra unter **Tokenkonfiguration** den Gruppen-Claim aktivieren bzw. unter **App-Rollen** Rollen anlegen und zuweisen |
+| **Eigener OIDC-Anbieter** | Wert aus dem **Gruppen-Claim**, z. B. `/vorstand` | Der Anbieter muss den Claim ins ID-Token oder in die Userinfo schreiben |
+| Google | – | Nicht möglich (Gruppen gibt es nur über die Admin-API von Google Workspace) |
+
+<DocShot name="33g-sso-discord-roles" lang="de" />
+
+**Discord-IDs finden:** Schalten Sie in Discord unter **Einstellungen → Erweitert** den **Entwicklermodus** ein. Danach kopiert ein Rechtsklick auf den Server bzw. auf eine Rolle (Servereinstellungen → Rollen) die ID.
+
+**Gruppen-Claim bei eigenen OIDC-Anbietern:** Leer bedeutet `groups`. Verschachtelte Claims schreiben Sie mit Punkt, z. B. `realm_access.roles` für Realm-Rollen in Keycloak. In Keycloak liefert ein Mapper vom Typ „Group Membership“ (Token Claim Name `groups`) die Gruppen als Pfade wie `/vorstand`.
+
+<DocShot name="33f-sso-oidc-roles" lang="de" />
+
+### So wird abgeglichen
+
+- **Bei jeder Anmeldung** über den Anbieter (und beim Verbinden im Profil) fragt Atrium die aktuellen Gruppen bzw. Rollen ab. Passende Rollen werden vergeben, Rollen, die nicht mehr passen, werden entzogen. Groß-/Kleinschreibung spielt keine Rolle.
+- **Manuell vergebene Rollen bleiben unberührt.** Hat jemand eine Rolle sowohl manuell als auch über den Anbieter, bleibt sie, auch wenn die Gruppe beim Anbieter wegfällt.
+- **Anbieter nicht erreichbar?** Dann bleiben die bisherigen Rollen bestehen; die Anmeldung läuft trotzdem.
+- **Zuordnung entfernt oder Anbieter deaktiviert:** Beim Speichern entfallen die darüber vergebenen Rollen sofort. Trennt eine Person ihr Konto im Profil vom Anbieter, entfallen dessen Rollen ebenfalls.
+- **Keine Rechteausweitung:** Neu zuordnen kann eine Rolle nur, wer alle Rechte dieser Rolle selbst besitzt.
+- **Zusätzliche Berechtigung beim Anbieter:** Sobald es Zuordnungen gibt, fragt Atrium beim Anbieter mehr Zugriff an (Discord `guilds.members.read`, GitHub `read:org`, GitLab `openid`). Personen bestätigen das beim nächsten Anmelden einmalig.
+
+> **Hinweis:** Rollen vom Anbieter sowie Icon und Beschriftung des Knopfs gibt es ab der Core-Version mit [PR #20](https://github.com/KalypzoSolutions/kalypzo-atrium/pull/20).
+
 ## Anmelden
 
-Jeder aktive Anbieter bekommt auf der Anmeldeseite einen Knopf **Weiter mit …**. Ein Klick leitet zum Anbieter; nach der Bestätigung dort landet die Person wieder in Atrium – bei aktiver Zwei-Faktor-Anmeldung zuerst beim Code-Schritt.
+Jeder aktive Anbieter bekommt auf der Anmeldeseite einen Knopf **Weiter mit …** – bei eigenen OIDC-Anbietern mit dem gewählten Icon und ggf. der eigenen Beschriftung. Ein Klick leitet zum Anbieter; nach der Bestätigung dort landet die Person wieder in Atrium – bei aktiver Zwei-Faktor-Anmeldung zuerst beim Code-Schritt.
 
 <DocShot name="33c-sso-login" lang="de" />
 

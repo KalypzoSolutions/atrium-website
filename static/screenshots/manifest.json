@@ -466,8 +466,8 @@
 	{
 		"file": "33-sso-settings.webp",
 		"width": 1440,
-		"height": 1975,
-		"height_en": 1955,
+		"height": 2407,
+		"height_en": 2355,
 		"title_de": "Anmelde-Anbieter",
 		"title_en": "Sign-in providers",
 		"caption_de": "Einstellungen → Anmeldung: je Anbieter Client-ID und Client-Secret eintragen, „Aktiv“ einschalten und speichern. Die Rückruf-URL tragen Sie beim Anbieter ein. Unten lassen sich eigene OIDC-Anbieter hinzufügen.",
@@ -480,8 +480,8 @@
 		"height": 900,
 		"title_de": "Eigenen OIDC-Anbieter hinzufügen",
 		"title_en": "Add a custom OIDC provider",
-		"caption_de": "Name (erscheint auf dem Knopf), Discovery-URL (nur https), Client-ID und – falls nötig – Client-Secret. Die Scopes „openid email profile“ sind vorbelegt.",
-		"caption_en": "Name (shown on the button), discovery URL (https only), client ID and – if required – client secret. The scopes “openid email profile” are pre-filled.",
+		"caption_de": "Name, Icon und eigene Knopf-Beschriftung (mit Vorschau), Discovery-URL (nur https), Client-ID und – falls nötig – Client-Secret. Die Scopes „openid email profile“ sind vorbelegt.",
+		"caption_en": "Name, icon and custom button label (with preview), discovery URL (https only), client ID and – if required – client secret. The scopes “openid email profile” are pre-filled.",
 		"route": "/admin/settings/login"
 	},
 	{
@@ -512,6 +512,26 @@
 		"title_en": "Setting up Google as a provider (walkthrough)",
 		"caption_de": "„Aktiv“ einschalten, Client-ID und Client-Secret aus der Google Cloud Console eintragen, speichern.",
 		"caption_en": "Turn on “Active”, enter the client ID and client secret from the Google Cloud Console, save.",
+		"route": "/admin/settings/login"
+	},
+	{
+		"file": "33f-sso-oidc-roles.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Rollen aus dem Gruppen-Claim",
+		"title_en": "Roles from the groups claim",
+		"caption_de": "Gruppen-Claim (leer = „groups“) und Zuordnung „Wert beim Anbieter → Rolle“. Abgleich bei jeder Anmeldung.",
+		"caption_en": "Groups claim (empty = “groups”) and the mapping “value at the provider → role”. Synced on every sign-in.",
+		"route": "/admin/settings/login"
+	},
+	{
+		"file": "33g-sso-discord-roles.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Discord-Serverrollen als Rollen",
+		"title_en": "Discord server roles as roles",
+		"caption_de": "Discord-Server-ID und Zuordnung von Serverrollen-IDs zu Rollen in Atrium.",
+		"caption_en": "Discord server ID and the mapping of server role IDs to roles in Atrium.",
 		"route": "/admin/settings/login"
 	}
 ]
