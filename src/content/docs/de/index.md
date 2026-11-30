@@ -33,7 +33,7 @@ Der Core bringt alles mit, was jede Verwaltungsanwendung braucht – aber keine 
 
 ## Architektur in einem Satz
 
-Atrium ist ein *modularer Monolith*: ein SvelteKit-Prozess, eine PostgreSQL-Datenbank, klar getrennte Schichten. Der Core entdeckt Module zur Build-Zeit, jedes Modul erhält ein eigenes Datenbankschema `mod_<id>`, und seine Rechte wirken nur, solange es aktiv ist. Mehr dazu unter [Architektur](/de/docs/architecture).
+Atrium ist ein *modularer Monolith*: ein SvelteKit-Prozess, eine PostgreSQL-Datenbank, klar getrennte Schichten. Der Core lädt Module als einzeln kompilierte Bundles zur Laufzeit, jedes Modul erhält ein eigenes Datenbankschema `mod_<id>`, und seine Rechte wirken nur, solange es aktiv ist. Mehr dazu unter [Architektur](/de/docs/architecture).
 
 ## Technologie
 
@@ -41,6 +41,7 @@ Die wichtigsten Bausteine im Überblick; wie sie zusammenspielen, erklärt [Arch
 
 | Bereich | Technologie |
 |---|---|
+| Laufzeit | [Bun](https://bun.sh) (App, Supervisor, Skripte, Tests) |
 | Framework | SvelteKit 2 mit Svelte 5 (Runes), `adapter-node` |
 | Sprache | TypeScript (strict) |
 | Oberfläche | Tailwind CSS 4, shadcn-svelte (bits-ui), Lucide |
@@ -51,7 +52,7 @@ Die wichtigsten Bausteine im Überblick; wie sie zusammenspielen, erklärt [Arch
 | KI | offizielles `openai`-SDK |
 | Speicher | S3-kompatibel (AWS S3, Hetzner, Cloudflare R2, Backblaze B2, MinIO …) |
 | PDF | Playwright/Chromium (HTML → PDF) |
-| Tests | Vitest mit PGlite, Playwright (E2E) |
+| Tests | `bun test` mit PGlite, Playwright (E2E) |
 | Betrieb | Docker Compose, nginx, Dokploy |
 
 ## Wo anfangen?

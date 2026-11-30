@@ -1,12 +1,12 @@
 ---
 title: Updates
-description: Atrium sicher aktualisieren – Ablauf mit Docker Compose oder Dokploy, Modul-Neubau, gepinnte Images, Rollback und Herunterfahren.
+description: Atrium sicher aktualisieren – Ablauf mit Docker Compose oder Dokploy, Neukompilieren der Module, gepinnte Images, Rollback und Herunterfahren.
 order: 24
 section: Betrieb
 source: docs/deployment.md
 ---
 
-Ein Update von Atrium besteht aus einem neuen Image der Anwendung. Datenbank-Migrationen laufen beim Start automatisch, installierte Module werden bei Bedarf neu gebaut. Diese Seite beschreibt den Ablauf und worauf Sie achten sollten.
+Ein Update von Atrium besteht aus einem neuen Image der Anwendung. Datenbank-Migrationen laufen beim Start automatisch, installierte Module werden bei Bedarf neu kompiliert. Diese Seite beschreibt den Ablauf und worauf Sie achten sollten.
 
 ## Vor jedem Update
 
@@ -35,18 +35,28 @@ Dokploy deployt bei jedem Push auf den gewählten Branch automatisch (Autodeploy
 
 ## Installierte Module und Core-Versionen
 
-Module, die Sie unter **Administration → Module** installiert haben, liegen in einer eigenen Build-Generation im Daten-Volume (`/data/atrium`). Bringt ein neues Image eine **andere Core-Version** mit, baut der Supervisor diese Module beim Start automatisch neu. Bis der Neubau fertig ist, läuft der mitgelieferte Build; der Healthcheck des Images wartet dafür bis zu 15 Minuten (`start-period`).
+Module, die Sie unter **Administration → Module** installiert haben, liegen einzeln kompiliert im Daten-Volume (`/data/atrium/bundles`). Die App selbst wird dabei nie neu gebaut, sie läuft immer aus dem Image.
+
+Jedes kompilierte Modul gehört zu einer bestimmten Schnittstelle des Core (Core- und Svelte-Version, geteilte Bausteine). Ändert sie sich mit einem neuen Image, passiert Folgendes:
+
+1. Die App startet sofort mit allen Modulen, die weiter passen.
+2. Die betroffenen Module zeigen **„Wird für die neue Version vorbereitet“**; ihre Seiten und API-Endpunkte antworten so lange mit `503`. Ihre Daten bleiben unberührt.
+3. Der Supervisor kompiliert sie aus der gespeicherten Quelle neu (wenige Sekunden je Modul) und startet die App einmal kurz neu.
+
+Scheitert das Kompilieren, erscheint das Modul unter **Nicht geladen** als **Defekt** mit dem Grund, z. B. „Paket „x“ fehlt – Modul aktualisieren“. Die übrigen Module laufen weiter. Abhilfe ist meist ein Update des Moduls.
+
+Bestehende Installationen mit älteren Build-Generationen (`/data/atrium/gen`) übernimmt der Supervisor beim ersten Start mit dem neuen Image einmal und löscht sie danach – Sie müssen nichts tun.
 
 Module selbst aktualisieren Sie unabhängig vom Core über **Module → Nach Updates suchen** (siehe [Module verwalten](/de/docs/module-management#aktualisieren)). Passt ein Modul nicht mehr zur neuen Core-Version, zeigt die Installationsvorschau das an.
 
 ## Gepinnte Images
 
-Alle Images sind mit **fester Version und Digest** gepinnt (`name:tag@sha256:…`), zum Beispiel Node `24.22.0-bookworm-slim`, `postgres:17.11-alpine3.24` und `nginx:1.30.6-alpine3.24`. Ein Deploy ändert damit nie unbemerkt eine Basisversion.
+Alle Images sind mit **fester Version und Digest** gepinnt (`name:tag@sha256:…`), zum Beispiel `oven/bun:1.4.4-slim` (App), `postgres:17.11-alpine3.24` und `nginx:1.30.6-alpine3.24`. Ein Deploy ändert damit nie unbemerkt eine Basisversion.
 
 - Heben Sie bei einem Update **Tag und Digest gemeinsam** an.
 - Ändern Sie beim PostgreSQL-Update den Dienst `db` und `deploy/backup/Dockerfile` zusammen, damit `pg_dump` zur Server-Version passt.
 - Ein **Major-Wechsel** von PostgreSQL (z. B. 17 → 18) braucht Dump und Restore oder `pg_upgrade` – ein einfacher Image-Tausch genügt nicht.
-- Das Repository hält Abhängigkeiten mit Dependabot aktuell (npm, Docker, GitHub Actions; wöchentlich).
+- Das Repository hält Abhängigkeiten mit Dependabot aktuell (Bun, Docker, GitHub Actions; wöchentlich).
 
 ## Herunterfahren
 

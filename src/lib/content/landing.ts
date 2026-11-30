@@ -134,11 +134,11 @@ const de: LandingCopy = {
 	modules: {
 		eyebrow: 'Module',
 		title: 'Fachmodule in drei Schritten',
-		lead: 'Eigenständige Pakete aus Ihrem Repository – geprüft, neu gebaut und erst aktiv, wenn alles läuft.',
+		lead: 'Eigenständige Pakete aus Ihrem Repository – geprüft, einzeln kompiliert und erst aktiv, wenn alles läuft.',
 		steps: [
 			{ title: 'Quelle angeben', text: 'GitHub-Link eintragen oder ZIP-Archiv hochladen.' },
 			{ title: 'Vorschau prüfen', text: 'Core-Version und Abhängigkeiten werden vorab abgeglichen.' },
-			{ title: 'Neu bauen & aktivieren', text: 'Probelauf und Health-Check – bei Fehlern läuft die vorige Version weiter.' }
+			{ title: 'Kompilieren & aktivieren', text: 'Probelauf und Health-Check – bei Fehlern läuft die vorige Version weiter.' }
 		],
 		codeCaption: 'atrium-module.json – die statische Paketbeschreibung jedes Moduls',
 		cta: 'Module im Detail'
@@ -198,7 +198,7 @@ const de: LandingCopy = {
 			},
 			{
 				q: 'Wie installiere ich Module?',
-				a: 'Unter Administration → Module → Installieren geben Sie einen GitHub-Link an oder laden ein ZIP hoch. Atrium zeigt eine Vorschau mit Abhängigkeiten, baut die Anwendung im Container neu und startet sie nach erfolgreichem Health-Check. Schlägt etwas fehl, läuft die vorige Version weiter.'
+				a: 'Unter Administration → Module → Installieren geben Sie einen GitHub-Link an oder laden ein ZIP hoch. Atrium zeigt eine Vorschau mit Abhängigkeiten, kompiliert die neuen Module einzeln und startet die Anwendung nach erfolgreichem Probelauf kurz neu. Schlägt etwas fehl, läuft die vorige Version weiter.'
 			},
 			{
 				q: 'Kann ich eigene Module entwickeln?',
@@ -206,7 +206,7 @@ const de: LandingCopy = {
 			},
 			{
 				q: 'Was brauche ich für den Betrieb?',
-				a: 'Einen Server mit Docker. Der Stack umfasst die App, PostgreSQL und einen S3-kompatiblen Speicher wie MinIO. Für den Neubau beim Installieren von Modulen sehen die Dokploy-Compose-Dateien standardmäßig 4 GB Arbeitsspeicher für den App-Container vor. Für die lokale Entwicklung benötigen Sie Node.js 24 oder neuer.'
+				a: 'Einen Server mit Docker. Der Stack umfasst die App, PostgreSQL und einen S3-kompatiblen Speicher wie MinIO. Die Compose-Dateien sehen standardmäßig 2 GB Arbeitsspeicher für den App-Container vor; empfohlen sind 4 GB RAM für den ganzen Server. Für die lokale Entwicklung benötigen Sie Bun 1.4.4 oder neuer.'
 			},
 			{
 				q: 'Wo liegen meine Daten?',
@@ -284,11 +284,11 @@ const en: LandingCopy = {
 	modules: {
 		eyebrow: 'Modules',
 		title: 'Feature modules in three steps',
-		lead: 'Self-contained packages from your repository – checked, rebuilt and only switched on once everything is healthy.',
+		lead: 'Self-contained packages from your repository – checked, compiled individually and only switched on once everything is healthy.',
 		steps: [
 			{ title: 'Add a source', text: 'Paste a GitHub link or upload a ZIP archive.' },
 			{ title: 'Review the preview', text: 'Core version and dependencies are checked up front.' },
-			{ title: 'Rebuild & enable', text: 'Dry run and health check – on failure the previous version keeps running.' }
+			{ title: 'Compile & enable', text: 'Dry run and health check – on failure the previous version keeps running.' }
 		],
 		codeCaption: 'atrium-module.json – the static descriptor every module ships',
 		cta: 'Modules in depth'
@@ -348,7 +348,7 @@ const en: LandingCopy = {
 			},
 			{
 				q: 'How do I install modules?',
-				a: 'Go to Administration → Modules → Install and enter a GitHub link or upload a ZIP. Atrium shows a preview including dependencies, rebuilds the app inside the container and starts it after a successful health check. If anything fails, the previous version keeps running.'
+				a: 'Go to Administration → Modules → Install and enter a GitHub link or upload a ZIP. Atrium shows a preview including dependencies, compiles the new modules individually and briefly restarts the app after a successful dry run. If anything fails, the previous version keeps running.'
 			},
 			{
 				q: 'Can I build my own modules?',
@@ -356,7 +356,7 @@ const en: LandingCopy = {
 			},
 			{
 				q: 'What do I need to run it?',
-				a: 'A server with Docker. The stack consists of the app, PostgreSQL and S3-compatible storage such as MinIO. To rebuild when installing modules, the Dokploy compose files reserve 4 GB of memory for the app container by default. For local development you need Node.js 24 or newer.'
+				a: 'A server with Docker. The stack consists of the app, PostgreSQL and S3-compatible storage such as MinIO. The compose files reserve 2 GB of memory for the app container by default; 4 GB of RAM is recommended for the whole server. For local development you need Bun 1.4.4 or newer.'
 			},
 			{
 				q: 'Where is my data stored?',

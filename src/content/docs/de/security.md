@@ -14,7 +14,7 @@ Atrium ist für den Betrieb mit personenbezogenen Daten gebaut. Diese Seite fass
 - Passwörter müssen 12–128 Zeichen lang sein.
 - **Zwei-Faktor-Authentifizierung** per TOTP mit Backup-Codes, aktivierbar im Profil.
 - Sitzungen gelten 7 Tage und werden nach einem Tag erneuert. Cookies sind `HttpOnly`, `SameSite=Lax` und bei HTTPS `Secure`. Im Profil sehen und widerrufen Sie aktive Sitzungen.
-- Passwort-Reset per E-Mail: Der Link gilt eine Stunde, danach werden alle Sitzungen beendet. Die Antwort verrät nicht, ob ein Konto existiert.
+- Passwort-Reset per E-Mail: Der Link gilt eine Stunde, danach werden alle Sitzungen beendet. Die Antwort verrät nicht, ob ein Konto existiert. Wird die E-Mail-Adresse eines Kontos geändert (durch die Person selbst oder in der Verwaltung), verlieren offene Reset-Links an die alte Adresse sofort ihre Gültigkeit.
 
 ### Schutz vor Brute-Force
 

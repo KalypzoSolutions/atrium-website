@@ -369,9 +369,9 @@ const de: GuideCopy = {
 					},
 					{
 						title: 'Neu starten lassen und aktivieren',
-						text: 'Atrium baut die App im Hintergrund neu und startet sie automatisch. Neue Module sind zunächst deaktiviert: Aktivieren Sie sie im Tab „Installiert“ – danach erscheinen sie in Navigation und API.',
+						text: 'Atrium kompiliert die neuen Module im Hintergrund und startet die App kurz neu. Neue Module sind zunächst deaktiviert: Aktivieren Sie sie im Tab „Installiert“ – danach erscheinen sie in Navigation und API.',
 						shot: { key: '03-modules' },
-						note: 'Der Screenshot zeigt den Tab „Installiert“ im Ausgangszustand der Demo-Instanz, noch ohne Module.'
+						note: 'Der Screenshot zeigt den Tab „Installiert“ mit vier frisch installierten, noch deaktivierten Basismodulen.'
 					}
 				]
 			},
@@ -698,9 +698,9 @@ const en: GuideCopy = {
 					},
 					{
 						title: 'Let it restart, then enable',
-						text: 'Atrium rebuilds the app in the background and restarts it automatically. New modules start out disabled: enable them on the “Installed” tab – then they appear in the navigation and the API.',
+						text: 'Atrium compiles the new modules in the background and briefly restarts the app. New modules start out disabled: enable them on the “Installed” tab – then they appear in the navigation and the API.',
 						shot: { key: '03-modules' },
-						note: 'The screenshot shows the “Installed” tab in the demo instance’s initial state, before any module is installed.'
+						note: 'The screenshot shows the “Installed” tab with four freshly installed basic modules that are still disabled.'
 					}
 				]
 			},

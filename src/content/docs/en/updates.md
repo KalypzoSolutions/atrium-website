@@ -1,12 +1,12 @@
 ---
 title: Updates
-description: Update Atrium safely – with Docker Compose or Dokploy, module rebuilds, pinned images, rollback and shutdown.
+description: Update Atrium safely – with Docker Compose or Dokploy, recompiling the modules, pinned images, rollback and shutdown.
 order: 24
 section: Operations
 source: docs/deployment.md
 ---
 
-An Atrium update consists of a new application image. Database migrations run automatically at startup, and installed modules are rebuilt when needed. This page describes the process and what to watch out for.
+An Atrium update consists of a new application image. Database migrations run automatically at startup, and installed modules are recompiled when needed. This page describes the process and what to watch out for.
 
 ## Before every update
 
@@ -35,18 +35,28 @@ Dokploy deploys automatically on every push to the selected branch (autodeploy),
 
 ## Installed modules and core versions
 
-Modules you installed under **Administration → Modules** live in their own build generation in the data volume (`/data/atrium`). If a new image brings a **different core version**, the supervisor rebuilds these modules automatically at startup. Until the rebuild is finished, the bundled build runs; the image's health check waits up to 15 minutes for this (`start-period`).
+Modules you installed under **Administration → Modules** are compiled individually and live in the data volume (`/data/atrium/bundles`). The app itself is never rebuilt; it always runs from the image.
+
+Each compiled module belongs to a specific core interface (core and Svelte version, shared building blocks). If it changes with a new image, the following happens:
+
+1. The app starts right away with all modules that still fit.
+2. The affected modules show **“Being prepared for the new version”**; their pages and API endpoints respond with `503` in the meantime. Their data stays untouched.
+3. The supervisor recompiles them from the stored source (a few seconds per module) and restarts the app briefly once.
+
+If compiling fails, the module appears under **Not loaded** as **Broken** with the reason, e.g. “Package “x” is missing – update the module”. The other modules keep running. The fix is usually an update of the module.
+
+Existing installations with older build generations (`/data/atrium/gen`) are taken over once by the supervisor on the first start with the new image and deleted afterwards – you don't have to do anything.
 
 You update modules themselves independently of the core via **Modules → Check for updates** (see [Managing modules](/en/docs/module-management#updating)). If a module no longer matches the new core version, the installation preview says so.
 
 ## Pinned images
 
-All images are pinned with a **fixed version and digest** (`name:tag@sha256:…`), for example Node `24.22.0-bookworm-slim`, `postgres:17.11-alpine3.24` and `nginx:1.30.6-alpine3.24`. A deploy therefore never changes a base version unnoticed.
+All images are pinned with a **fixed version and digest** (`name:tag@sha256:…`), for example `oven/bun:1.4.4-slim` (app), `postgres:17.11-alpine3.24` and `nginx:1.30.6-alpine3.24`. A deploy therefore never changes a base version unnoticed.
 
 - Bump **tag and digest together** when updating.
 - When updating PostgreSQL, change the `db` service and `deploy/backup/Dockerfile` together so that `pg_dump` matches the server version.
 - A PostgreSQL **major upgrade** (e.g. 17 → 18) requires a dump and restore or `pg_upgrade` – swapping the image is not enough.
-- The repository keeps dependencies current with Dependabot (npm, Docker, GitHub Actions; weekly).
+- The repository keeps dependencies current with Dependabot (Bun, Docker, GitHub Actions; weekly).
 
 ## Shutting down
 

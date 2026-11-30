@@ -1,19 +1,20 @@
 ---
 title: Deployment mit Dokploy
-description: Atrium mit Dokploy aus Git deployen – externer S3 (empfohlen) oder MinIO im Stack, Domain, Sicherung und Umzug.
+description: Atrium mit Dokploy aus Git deployen – externer S3 (empfohlen), MinIO im Stack oder zentrale Datenbank, Domain, Sicherung und Umzug.
 order: 21
 section: Betrieb
 source: docs/deployment.md
 ---
 
-[Dokploy](https://dokploy.com) baut Atrium direkt aus dem Git-Repository und übernimmt Domain und HTTPS über Traefik. Atrium bringt dafür zwei fertige Compose-Dateien mit:
+[Dokploy](https://dokploy.com) baut Atrium direkt aus dem Git-Repository und übernimmt Domain und HTTPS über Traefik. Atrium bringt dafür drei fertige Compose-Dateien mit:
 
 | Compose-Datei | Speicher | Vorlage für „Environment“ | Empfehlung |
 |---|---|---|---|
 | `docker-compose.dokploy-external-s3.yml` | externer S3-Dienst (Hetzner Object Storage, Cloudflare R2, Backblaze B2, AWS S3 …) | `.env.dokploy-external-s3.example` | **empfohlen für Produktion** |
 | `docker-compose.dokploy.yml` | MinIO im Stack (nur intern erreichbar) | `.env.dokploy.example` | für Tests und kleine Installationen |
+| `docker-compose.dokploy-external.yml` | externer S3-Dienst, **externes PostgreSQL** | `.env.dokploy-external.example` | wenn Datenbank und Speicher zentral für mehrere Stacks laufen |
 
-Beide Stacks enthalten PostgreSQL 17 (`db`), die Anwendung (`app`, gebaut aus dem `Dockerfile`) und optional den Sicherungsdienst `db-backup`.
+Die ersten beiden Stacks enthalten PostgreSQL 17 (`db`), die Anwendung (`app`, gebaut aus dem `Dockerfile`) und optional den Sicherungsdienst `db-backup`. Der dritte enthält nur `app` und optional `db-backup` (siehe [Variante C](#variante-c-mit-externer-datenbank-und-externem-s3)).
 
 > **Warum externer S3?** Das MinIO-Image `bitnamilegacy/minio` ist eingefroren und erhält keine Sicherheitsupdates mehr. Die App nutzt zwar einen eigenen MinIO-Benutzer ohne Admin-Rechte, für den Dauerbetrieb ist ein externer S3-Dienst aber die bessere Wahl.
 
@@ -106,6 +107,47 @@ openssl rand -hex 24   # MINIO_ROOT_PASSWORD, S3_SECRET_ACCESS_KEY, POSTGRES_PAS
 
 Im Log von `storage-init` erscheint nach erfolgreichem Deploy „Bucket … und App-Benutzer eingerichtet“.
 
+## Variante C: mit externer Datenbank und externem S3
+
+`docker-compose.dokploy-external.yml` startet **keine** eigene Datenbank und **kein** MinIO. PostgreSQL und Objektspeicher laufen zentral, etwa als von Dokploy verwaltete Datenbank, und können von mehreren Stacks geteilt werden.
+
+### 1. Datenbank anlegen
+
+Legen Sie auf der zentralen PostgreSQL-Instanz (ab Version 16, empfohlen 17) **je Stack** eine eigene Datenbank mit eigenem Benutzer an:
+
+```sql
+CREATE ROLE atrium_prod LOGIN PASSWORD '<zufällig>';
+CREATE DATABASE atrium_prod OWNER atrium_prod;
+```
+
+Der Benutzer muss **Besitzer** der Datenbank sein, weil Atrium je Modul ein eigenes Schema anlegt. Erweiterungen sind nicht nötig.
+
+### 2. Bucket und Service
+
+1. Bucket und Zugangsschlüssel wie in [Variante A](#1-bucket-vorbereiten) vorbereiten.
+2. Service in Dokploy wie in Variante A anlegen, Compose-Pfad `./docker-compose.dokploy-external.yml`.
+3. Inhalt von `.env.dokploy-external.example` in **Environment** übernehmen. Pflicht sind `ORIGIN`, `APP_SECRET`, `DATABASE_URL`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` und `S3_SECRET_ACCESS_KEY`; `POSTGRES_*` entfällt.
+
+```ini
+DATABASE_URL=postgres://atrium_prod:PASSWORT@zentral-postgres-abc123:5432/atrium_prod
+```
+
+Sonderzeichen im Passwort müssen URL-kodiert sein (`@` → `%40`, `:` → `%3A`, `/` → `%2F`, `#` → `%23`).
+
+4. Deployen. Die Migrationen laufen beim Start; testen Sie danach unter **Administration → Einstellungen → Speicher** die Verbindung.
+
+### Datenbank richtig anbinden
+
+- **Im selben Dokploy:** `app` hängt im `dokploy-network`. Verwenden Sie als Host den **Internal Host** der Datenbank aus Dokploy – nie `db`.
+- **Auf einem anderen Server:** Hostname in `DATABASE_URL` mit `?sslmode=require` und Port 5432 nur für die App-Server freigeben. Der Treiber prüft bei `require` das Zertifikat samt Hostnamen. Bei einem selbst signierten Zertifikat nutzen Sie `?sslmode=no-verify` (verschlüsselt, ohne Prüfung).
+- **Pooler:** direkt verbinden oder PgBouncer im **Session**-Modus. Den Transaction-Modus nicht verwenden: Die Migrationssperre hält dort nicht zuverlässig.
+- **Verbindungen:** Jeder Stack öffnet bis zu `DATABASE_POOL_MAX` Verbindungen (Standard 10). Die Summe aller Stacks plus Reserve muss unter `max_connections` der Instanz bleiben.
+
+### Sicherung und Umzug
+
+- **Sicherung:** Sichern Sie am besten die zentrale Instanz selbst (z. B. die Backups der von Dokploy verwalteten Datenbank). Alternativ sichert `db-backup` mit `COMPOSE_PROFILES=backup` diese eine Datenbank über `BACKUP_PGHOST`, `BACKUP_PGPORT`, `BACKUP_PGUSER`, `BACKUP_PGPASSWORD`, `BACKUP_PGDATABASE` und `BACKUP_PGSSLMODE` und spiegelt den Bucket mit. `pg_dump` im Sicherungs-Image ist Version 17 – die Instanz darf nicht neuer sein.
+- **Umzug aus einem Stack mit eigener `db`:** Wartungsfenster planen, App stoppen, mit `pg_dump --format=custom --no-owner` aus dem alten `db`-Container sichern und mit `pg_restore --no-owner --role=atrium_prod -d atrium_prod` einspielen. `APP_SECRET` unverändert übernehmen, Compose-Pfad umstellen, deployen und prüfen. Das Volume `db-data` erst danach löschen.
+
 ## Sicherung unter Dokploy
 
 > **Wichtig:** Die Datenbank-Backups von Dokploy gelten nur für Datenbanken, die Dokploy selbst verwaltet – **nicht** für `db` in diesem Stack. Aktivieren Sie deshalb den Sicherungsdienst von Atrium.
@@ -144,9 +186,9 @@ Betreiben Sie z. B. Staging und Produktion auf demselben Dokploy-Server, setzen 
 
 ## Gut zu wissen
 
-- **Uploads:** Traefik begrenzt die Body-Größe nicht; es gilt die Grenze von Node (`BODY_SIZE_LIMIT=110M` im `Dockerfile`) und danach die fachlichen Grenzen.
+- **Uploads:** Traefik begrenzt die Body-Größe nicht; es gilt die Grenze der App (`BODY_SIZE_LIMIT=110M` im `Dockerfile`) und danach die fachlichen Grenzen.
 - **Browser-Uploads per signierter URL** brauchen CORS am Bucket für den eigenen `ORIGIN` (Methode `PUT`).
-- **Modulinstallation:** Die Stacks setzen `ATRIUM_MODULE_INSTALL=supervisor` und speichern Builds im Volume `atrium-data`. Ausgehend nötig sind `api.github.com`, `codeload.github.com` und ggf. `registry.npmjs.org`.
+- **Modulinstallation:** Die Stacks setzen `ATRIUM_MODULE_INSTALL=supervisor` und speichern die kompilierten Module im Volume `atrium-data`. Ausgehend nötig sind `api.github.com`, `codeload.github.com` und ggf. `registry.npmjs.org`.
 - **Autodeploy:** Dokploy deployt bei jedem Push auf den gewählten Branch. Worauf Sie bei Updates achten sollten, steht unter [Updates](/de/docs/updates#mit-dokploy).
 
 ## Nächste Schritte

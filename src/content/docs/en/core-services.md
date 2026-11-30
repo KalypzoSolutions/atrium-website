@@ -63,7 +63,7 @@ await core.database.forModule('members').transaction(async (tx) => {
 });
 ```
 
-Only with your **own** module ID – ESLint reports foreign IDs. Never call other core services (storage, audit, mail, notifications) inside this transaction; call them before or after.
+Only with your **own** module ID – `bun run lint` reports foreign IDs. Never call other core services (storage, audit, mail, notifications) inside this transaction; call them before or after.
 
 ### core.crypto
 

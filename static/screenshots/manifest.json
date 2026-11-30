@@ -35,9 +35,29 @@
 		"height": 900,
 		"title_de": "Module – installiert",
 		"title_en": "Modules – installed",
-		"caption_de": "Administration → Module, Tab „Installiert“: Liste der Module im aktuellen Build. Aktivierte Module erscheinen in der Navigation und in der API. „Nach Updates suchen“ prüft die Quellen auf neue Versionen. In einer frischen Installation ist die Liste leer – der Core bringt keine Fachmodule mit.",
-		"caption_en": "Administration → Modules, “Installed” tab: the modules in the current build. Enabled modules appear in the navigation and the API. “Check for updates” looks for new versions at their sources. On a fresh installation the list is empty – the core ships without business modules.",
+		"caption_de": "Administration → Module, Tab „Installiert“: alle installierten Module mit Version, Abhängigkeiten, Rechten und Herkunft (Quelle und Commit). Aktivierte Module erscheinen in der Navigation und in der API. „Nach Updates suchen“ prüft die Quellen auf neue Versionen. In einer frischen Installation ist die Liste leer – der Core bringt keine Fachmodule mit.",
+		"caption_en": "Administration → Modules, “Installed” tab: all installed modules with version, dependencies, permissions and origin (source and commit). Enabled modules appear in the navigation and the API. “Check for updates” looks for new versions at their sources. On a fresh installation the list is empty – the core ships without business modules.",
 		"route": "/admin/modules"
+	},
+	{
+		"file": "03b-module-bulk.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Module – Sammelaktionen",
+		"title_en": "Modules – bulk actions",
+		"route": "/admin/modules",
+		"caption_de": "Administration → Module, Tab „Installiert“: Mit „Alle auswählen“ oder den Kästchen an den Modulen wählen Sie bis zu 100 Module. Die Leiste darüber bietet Aktivieren, Deaktivieren, Nach Updates suchen und Entfernen für die ganze Auswahl.",
+		"caption_en": "Administration → Modules, “Installed” tab: use “Select all” or the module checkboxes to select up to 100 modules. The bar above offers Enable, Disable, Check for updates and Remove for the whole selection."
+	},
+	{
+		"file": "03c-module-marketplace.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Module – Marktplatz",
+		"title_en": "Modules – marketplace",
+		"route": "/admin/modules/marketplace",
+		"caption_de": "Administration → Module, Tab „Marktplatz“: der öffentliche Modulkatalog mit Paket- und Modulansicht, Suche, Kategorien und „Nur offizielle“. Stand und Quelle stehen oben, die Adresse ändern Sie unter „Marktplatz-Einstellungen“. Ein Eintrag ist keine Sicherheitsprüfung.",
+		"caption_en": "Administration → Modules, “Marketplace” tab: the public module catalog with package and module views, search, categories and “Official only”. The date and source are shown at the top; change the URL under “Marketplace settings”. A listing is not a security review."
 	},
 	{
 		"file": "04-module-install.webp",
@@ -62,13 +82,24 @@
 	{
 		"file": "04c-module-install-preview.webp",
 		"width": 1440,
-		"height": 2239,
+		"height": 2155,
 		"title_de": "Modul installieren – Vorschau und Bestätigung",
 		"title_en": "Install a module – preview and confirm",
-		"caption_de": "Schritt 3 „Vorschau“: Für jedes Modul zeigt Atrium Version, Quelle mit Commit, benötigte Core-Version, neue Rechte, Datenbank-Migrationen, npm-Pakete und Dateianzahl; empfohlene optionale Module werden aufgelistet. Nach dem Warnhinweis („Modulcode läuft mit vollen Rechten“) bestätigen Sie „Ich habe die Quelle geprüft und vertraue ihr“, geben Ihr Konto-Passwort (ggf. 2FA-Code) ein und klicken auf „Installieren“. Danach baut der Server die App neu und startet sie automatisch; neue Module sind zunächst deaktiviert.",
-		"caption_en": "Step 3 “Preview”: for each module Atrium shows version, source with commit, required core version, new permissions, database migrations, npm packages and file count; recommended optional modules are listed. After the warning (“Module code runs with full privileges”) tick “I have checked the source and trust it”, enter your account password (and 2FA code if enabled) and click “Install”. The server then rebuilds and restarts the app automatically; new modules start out disabled.",
+		"caption_de": "Schritt 3 „Vorschau“: Für jedes Modul zeigt Atrium Version, Quelle mit Commit, benötigte Core-Version, neue Rechte, Datenbank-Migrationen, npm-Pakete und Dateianzahl; empfohlene optionale Module werden aufgelistet. Nach dem Warnhinweis („Modulcode läuft mit vollen Rechten“) bestätigen Sie „Ich habe die Quelle geprüft und vertraue ihr“, geben Ihr Konto-Passwort (ggf. 2FA-Code) ein und klicken auf „Installieren“. Danach kompiliert der Server die Module und startet die App kurz neu; neue Module sind zunächst deaktiviert.",
+		"caption_en": "Step 3 “Preview”: for each module Atrium shows version, source with commit, required core version, new permissions, database migrations, npm packages and file count; recommended optional modules are listed. After the warning (“Module code runs with full privileges”) tick “I have checked the source and trust it”, enter your account password (and 2FA code if enabled) and click “Install”. The server then compiles the modules and briefly restarts the app; new modules start out disabled.",
 		"route": "/admin/modules/install",
-		"height_en": 2219
+		"height_en": 2135
+	},
+	{
+		"file": "04d-module-install-progress.webp",
+		"width": 1440,
+		"height": 1047,
+		"title_de": "Modul installieren – Fortschritt",
+		"title_en": "Install a module – progress",
+		"route": "/admin/modules/install",
+		"caption_de": "Nach dem Bestätigen kompiliert der Server die neuen Module einzeln (Status „Baut“), prüft sie im Probelauf und startet kurz neu. Die Seite aktualisiert sich selbst; das Protokoll zeigt jeden Schritt.",
+		"caption_en": "After you confirm, the server compiles the new modules one by one (status “Building”), checks them in a dry run and restarts briefly. The page updates itself; the log shows every step.",
+		"height_en": 1091
 	},
 	{
 		"file": "05-settings.webp",

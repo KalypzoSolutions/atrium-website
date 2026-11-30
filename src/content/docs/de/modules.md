@@ -51,7 +51,9 @@ Die Datei ist die einzige Quelle für Kennung, Name, Version und Abhängigkeiten
 | `core` | Passende Core-Versionen als SemVer-Bereich (Vorabversionen zählen mit) |
 | `dependencies` / `optionalDependencies` | Je Modul ein Versionsbereich und optional `source` (`github:owner/repo[/pfad][#ref]` oder GitHub-URL); ohne `source` wird im selben Repository gesucht |
 | `permissions` | Alle Rechte des Moduls – dieselbe Menge wie im Manifest |
-| `npm` | Modulspezifische npm-Pakete mit **exakter** Version; alles andere liefert der Core |
+| `npm` | Modulspezifische npm-Pakete mit **exakter** Version. Sie werden beim Kompilieren installiert und ins Modul gebündelt. |
+
+> **Wichtig:** Geben Sie unter `npm` **jedes** Paket an, das Ihr Modul direkt importiert – auch wenn der Core es gerade selbst nutzt. Solche Pakete können mit einem Core-Update wegfallen, und das Modul wird dann „Defekt“. Ausgenommen sind nur die vom Core geteilten Pakete `svelte`, `zod`, `drizzle-orm` und `svelte-sonner`; eine abweichende Version davon sperrt die Installation.
 
 ### Katalog: `atrium-modules.json`
 
@@ -138,7 +140,7 @@ Der Core liefert die Seiten über einen zentralen Catch-all aus und prüft vorhe
 
 ### Erlaubte Importe
 
-In `modules/<id>/**` erzwingt ESLint diese Oberfläche:
+In `modules/<id>/**` erzwingt der Prüfer `tools/module-boundaries.ts` (Teil von `bun run lint`) diese Oberfläche:
 
 | Ziel | Erlaubt |
 |---|---|
@@ -150,7 +152,7 @@ In `modules/<id>/**` erzwingt ESLint diese Oberfläche:
 | Andere Dateien fremder Module | Nein |
 | `$lib/server/*` und alle übrigen `$lib/*` | Nein |
 
-Zur Laufzeit nutzen Sie Dienste anderer Module über `core.modules.use` bzw. `core.modules.useOptional`. Zusätzlich meldet ESLint direkte Zugriffe auf Core-Interna wie `core.database.db` oder `core.system`. Das ist eine Leitplanke, keine Sandbox.
+Zur Laufzeit nutzen Sie Dienste anderer Module über `core.modules.use` bzw. `core.modules.useOptional`. Zusätzlich meldet der Prüfer direkte Zugriffe auf Core-Interna wie `core.database.db` oder `core.system`. Ausnahmen gibt es nicht; ein Verstoß lässt `bun run lint` scheitern. Das ist eine Leitplanke, keine Sandbox.
 
 ## Daten, Rechte und Einstellungen
 
@@ -210,7 +212,26 @@ Ein Beispiel ist das Modul `ep-stamm` in [ep-intern-modules](https://github.com/
 
 ## Module installieren
 
-Wie Administratoren Module per GitHub-Link oder ZIP-Datei installieren, aktivieren, aktualisieren und entfernen, beschreibt [Module verwalten](/de/docs/module-management). Für Entwickler wichtig: Die Installation liest nur statische Dateien (`atrium-modules.json`, `atrium-module.json`, Migrationen) für die Vorschau, prüft Commit, Inhaltshash und Migrations-Prüfsummen und baut die Anwendung anschließend neu. Ihr Modul muss also ohne Codeausführung beschreibbar sein und darf angewendete Migrationen nie ändern.
+Wie Administratoren Module per GitHub-Link oder ZIP-Datei installieren, aktivieren, aktualisieren und entfernen, beschreibt [Module verwalten](/de/docs/module-management). Für Entwickler wichtig: Die Installation liest nur statische Dateien (`atrium-modules.json`, `atrium-module.json`, Migrationen) für die Vorschau, prüft Commit, Inhaltshash und Migrations-Prüfsummen und kompiliert das Modul anschließend einzeln. Ihr Modul muss also ohne Codeausführung beschreibbar sein und darf angewendete Migrationen nie ändern.
+
+### Vorkompilierte Bundles
+
+Im Panel installierte Module werden **nicht** in die App hineingebaut. Der Modul-Compiler des Core übersetzt jedes Modul einzeln, die App lädt es zur Laufzeit. Für Ihr Modul heißt das:
+
+- **Vom Core geteilt:** Svelte-Laufzeit, `$app/*`, `toast` aus `svelte-sonner` und auf dem Server das ganze freigegebene SDK samt UI-Bausteinen. Kontexte, Stores und der i18n-Katalog sind damit dieselben wie im Core. Im Browser bringt das Bundle eigene Kopien der UI-Bausteine und von `zod` mit.
+- **Importe:** Es gelten die [erlaubten Importe](#erlaubte-importe). `$lib/server/*`, nicht freigegebene `$lib`-Bereiche und Svelte-Interna wie `svelte/compiler` lehnt der Compiler mit klarer Meldung ab.
+- **npm-Pakete:** Fehlt ein direkt importiertes Paket unter `npm`, scheitert das Kompilieren mit „Paket „x“ fehlt“. Jedes Paket landet nur einmal im Bundle. Brauchen zwei Pakete unverträgliche Versionen desselben Pakets, behält jedes seine eigene Kopie.
+- **CSS:** Tailwind-Klassen aus dem Modulordner kommen in ein gemeinsames Utilities-CSS mit denen des Core; Varianten wie `sm:` wirken wie gewohnt. `<style>`-Blöcke in Komponenten funktionieren, eigene globale Stylesheets nicht.
+- **Core-Update:** Bundles hängen an der Schnittstelle des Core. Nach einem Update kompiliert der Server sie neu, bis dahin zeigen die Seiten des Moduls „Gleich wieder da“ (`503`).
+
+Prüfen Sie das selbst, z. B. im Modul-Repository über den eingebundenen Core in `.core`:
+
+```bash
+bun .core/scripts/module-compiler/compile.mjs <modulordner> <ausgabeordner>
+# letzte Zeile: ATRIUM_COMPILE {"ok":true,…} bzw. {"ok":false,"error":{"kind":"missingPackage",…}}
+```
+
+Als CI-Schritt im Modul-Repository empfiehlt es sich, jedes Modul gegen den gepinnten Core **und** gegen `main` des Core zu kompilieren. So fallen fehlende `npm`-Angaben oder entfernte SDK-Exporte vor einem Release auf.
 
 Damit Administratoren Ihr Modul im [Marktplatz](/de/marktplatz) finden, tragen Sie die Quelle per Pull Request ein – siehe [Modul-Marktplatz: Eigenes Modul eintragen](/de/docs/marketplace#eigenes-modul-eintragen).
 
@@ -237,7 +258,8 @@ Erlaubt sind nur volle Commits, keine Branches. Fehlt `modules`, werden alle Mod
 ## Checkliste
 
 - [ ] Manifest valide, Berechtigungen mit Modulpräfix
-- [ ] Nur erlaubte Importe (`npm run lint`)
+- [ ] Nur erlaubte Importe (`bun run lint`)
+- [ ] Alle direkt importierten npm-Pakete unter `npm` angegeben, Modul lässt sich mit `compile.mjs` kompilieren
 - [ ] Migrationen im Modulschema, nie nachträglich geändert
 - [ ] Jede Operation mit `ctx` und `core.permissions.require`
 - [ ] Tests für Rechte und Modulstatus
