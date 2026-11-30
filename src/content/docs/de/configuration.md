@@ -11,7 +11,7 @@ Atrium trennt zwei Arten von Konfiguration:
 - **Umgebungsvariablen** für alles, was vor dem Start feststehen muss: Datenbank, öffentliche URL, Schlüssel, Ressourcen, Sicherung.
 - **Einstellungen in der Oberfläche** für alles Fachliche: E-Mail, Speicher, KI, PDF, Erscheinungsbild. Sie liegen in der Datenbank, Secrets darin verschlüsselt.
 
-Vorlagen für die Variablen liegen im Repository: `.env.example` (Docker Compose), `.env.dokploy.example` und `.env.dokploy-external-s3.example` (Dokploy).
+Vorlagen für die Variablen liegen im Repository: `.env.example` (Docker Compose), `.env.dokploy.example`, `.env.dokploy-external-s3.example` und `.env.dokploy-external.example` (Dokploy).
 
 ## Pflichtvariablen
 
@@ -19,8 +19,8 @@ Vorlagen für die Variablen liegen im Repository: `.env.example` (Docker Compose
 |---|---|
 | `APP_SECRET` | mindestens 32 zufällige Zeichen (`openssl rand -base64 48`). Signiert Sitzungen und verschlüsselt gespeicherte Secrets. Im Produktivbetrieb bricht der Start ab, wenn der Wert ein Platzhalter ist oder weniger als 6 verschiedene Zeichen enthält. |
 | `ORIGIN` | öffentliche URL der App, exakt wie im Browser. Im Produktivbetrieb Pflicht und mit `https://` (Ausnahme `localhost`/`127.0.0.1`). |
-| `POSTGRES_PASSWORD` | Passwort des Datenbank-Containers (Docker Compose, Dokploy) |
-| `DATABASE_URL` | PostgreSQL-Verbindung, nur bei `npm run dev`/`npm start` ohne Compose; die Compose-Dateien setzen sie selbst |
+| `POSTGRES_PASSWORD` | Passwort des Datenbank-Containers (Docker Compose, Dokploy); entfällt beim Stack mit externer Datenbank |
+| `DATABASE_URL` | PostgreSQL-Verbindung. Pflicht bei `bun run dev`/`bun run start` ohne Compose und beim Dokploy-Stack mit [externer Datenbank](/de/docs/dokploy#variante-c-mit-externer-datenbank-und-externem-s3) (ggf. mit `?sslmode=require`); die übrigen Compose-Dateien setzen sie selbst |
 
 > **Achtung:** Ändern Sie `APP_SECRET` nicht nachträglich. Verschlüsselte Einstellungen werden sonst unlesbar und alle Sitzungen ungültig. Bewahren Sie den Wert getrennt vom Server auf.
 
@@ -72,18 +72,20 @@ Diese Variablen werden nur beim **ersten** Start übernommen, solange die Einste
 
 | Variable | Standard (Image) | Beschreibung |
 |---|---|---|
-| `ATRIUM_MODULE_INSTALL` | `supervisor` | `supervisor` = Neubau im Container, `copy` = Entwicklung mit `vite dev`, `off` = nur Vorschau |
-| `ATRIUM_DATA_DIR` | `/data/atrium` | Volume für Build-Generationen, Status, Quellen und Protokolle |
-| `ATRIUM_BUILD_HEAP` | `3072` | Heap des Neubaus in MB |
+| `ATRIUM_MODULE_INSTALL` | `supervisor` | `supervisor` = Module einzeln kompilieren und kurz neu starten, `copy` = Entwicklung mit `vite dev`, `off` = nur Vorschau |
+| `ATRIUM_DATA_DIR` | `/data/atrium` | Volume für kompilierte Module (`bundles/`), Status, Quellen, Protokolle und Caches |
 | `ATRIUM_MODULES_SEED` | – | Seed-Liste (Pfad oder JSON), aus der ein frischer Server seine Module selbst holt |
 | `ATRIUM_GITHUB_TOKEN` / `GITHUB_TOKEN` | – | optionales Token für den Abruf der Seed-Module |
 | `ATRIUM_MODULES_DIR` | `modules` | Modulverzeichnis zur Build-Zeit (z. B. für Tests) |
+| `ATRIUM_MARKETPLACE_URL` | `https://atrium.kalypzo.de/marketplace/v1/index.json` | belegt die Einstellung **Marktplatz-Adresse** vor, solange sie noch nicht in der Datenbank steht; spätere Änderungen in der Oberfläche haben Vorrang |
+
+`ATRIUM_BUILD_HEAP` gibt es nicht mehr: Seit Module einzeln kompiliert werden, baut der Server die App nicht mehr neu.
 
 ## Ressourcen
 
 | Variable | Standard | Dienst |
 |---|---|---|
-| `APP_MEM_LIMIT` / `APP_CPUS` | `4g` / `1.0` | App (4 GB wegen des Neubaus bei Modulinstallation) |
+| `APP_MEM_LIMIT` / `APP_CPUS` | `2g` / `1.0` | App inklusive Kompilieren von Modulen (Spitze rund 1 GB) und Chromium für PDFs |
 | `DB_MEM_LIMIT` / `DB_CPUS` | `1g` / `1.0` | PostgreSQL |
 | `STORAGE_MEM_LIMIT` / `STORAGE_CPUS` | `512m` / `0.5` | MinIO (nur Dokploy-Stack mit MinIO) |
 | `NGINX_MEM_LIMIT` / `NGINX_CPUS` | `128m` / `0.5` | nginx |
@@ -91,7 +93,7 @@ Diese Variablen werden nur beim **ersten** Start übernommen, solange die Einste
 
 `cpus` darf die Kernzahl des Hosts nicht übersteigen, sonst startet der Dienst nicht. Auf größeren Servern sind z. B. `APP_CPUS=2` und `DB_CPUS=2` sinnvoll. Kontrolle mit `docker stats`.
 
-Für Server mit **2 GB RAM** empfiehlt sich: `APP_MEM_LIMIT=1024m`, `DB_MEM_LIMIT=512m`, `STORAGE_MEM_LIMIT=256m`, `BACKUP_MEM_LIMIT=256m`, dazu 1–2 GB Swap; große PDF-Massenläufe und Sicherungen nicht parallel starten. Für den Neubau beim Installieren von Modulen (rund 3,5 GB) reicht das nicht aus.
+Für Server mit **2 GB RAM** empfiehlt sich: `APP_MEM_LIMIT=1024m`, `DB_MEM_LIMIT=512m`, `STORAGE_MEM_LIMIT=256m`, `BACKUP_MEM_LIMIT=256m`, dazu 1–2 GB Swap; große PDF-Massenläufe und Sicherungen nicht parallel starten. Das Installieren von Modulen funktioniert damit ebenfalls (gemessen mit 1 GB und 1 CPU); starten Sie währenddessen keine PDF-Massenläufe.
 
 ## Automatische Sicherung
 

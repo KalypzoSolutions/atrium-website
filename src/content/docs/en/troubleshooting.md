@@ -30,7 +30,7 @@ curl -i https://intern.example.org/api/v1/health
 | Error about `ORIGIN` | `ORIGIN` is required in production and must start with `https://` (except `localhost`/`127.0.0.1`). |
 | Service doesn't start, error about `cpus` | A `*_CPUS` value is larger than the host's number of CPU cores. Lower it. |
 | No administrator created | `INITIAL_ADMIN_EMAIL`/`INITIAL_ADMIN_PASSWORD` are missing, the password is shorter than 12 characters, or an administrator already exists. |
-| App stays "starting" for a long time after an update | The supervisor is rebuilding installed modules for the new core version. This can take up to 15 minutes; the bundled build runs meanwhile. See [Updates](/en/docs/updates#installed-modules-and-core-versions). |
+| Modules briefly unavailable after an update | The supervisor recompiles installed modules for the new core version – usually in under a minute. The app itself is available right away; affected modules answer with `503` in the meantime. See [Updates](/en/docs/updates#installed-modules-and-core-versions). |
 
 ### Backup service is "unhealthy"
 
@@ -127,19 +127,22 @@ If the app starts with a **different** `APP_SECRET` than before, all encrypted v
 | Message | Cause and fix |
 |---|---|
 | "Installing is turned off on this server (ATRIUM_MODULE_INSTALL)" | Set `ATRIUM_MODULE_INSTALL=supervisor` (the image default). The preview works anyway. |
-| "The server is not running under the supervisor" | The app was started with `node build` instead of the image or `scripts/supervisor.mjs`. |
+| "The server is not running under the supervisor" | The app was started directly with `bun ./build/index.js` instead of the image or `scripts/supervisor.mjs`. |
 | "GitHub rate limit reached" | Try again later or store a GitHub token under **Modules → Install**. |
 | "Repository not found (or private without a token)" | Check the link; for private repositories, store a token with read access. |
 | "Source … is not allowed" / ZIP blocked | The **Allowed sources** list is set. Add the source or clear the list. |
-| "A rebuild is already running" | Wait until the running rebuild has finished. |
-| Rebuild fails or aborts | Read the **log** on the installation page. Often memory is short: the rebuild needs around 3.5 GB (`APP_MEM_LIMIT` default 4 GB, heap via `ATRIUM_BUILD_HEAP`). The previous version stays in service. |
-| Module "Broken" | The module violates a rule (manifest, migrations, permissions). The reason is shown in the module list; updating the module usually helps. |
+| "An installation is already running – please wait." | Wait until the running job has finished. |
+| Installation fails or aborts | Read the **log** on the installation page. The previous module list stays in service. A compile error names its kind, e.g. a missing package or a forbidden import. |
+| Module "Broken" | The module violates a rule (manifest, migrations, permissions) or can't be loaded. The reason is shown in the module list; updating the module usually helps. |
+| "Package “x” is missing – update the module" | The module imports an npm package that it doesn't list under `npm` in `atrium-module.json`. Only this module fails. Fix: install a new version of the module or report the error to the publisher. |
+| "Being prepared for the new version", the module's pages respond with `503` | After a core update, the server recompiles the module. This is normal and usually takes less than a minute; if the state persists, check the log. |
+| "Cannot be compiled for this core version – update the module" | The module doesn't match the new core version. Install a current version of the module. |
 
 Outbound access to `api.github.com`, `codeload.github.com` and, for modules with their own packages, `registry.npmjs.org` is required.
 
 ### PDF generation
 
-- **Locally**, Chromium is often missing: `npx playwright install chromium`. The Docker image includes it.
+- **Locally**, Chromium is often missing: `bun run playwright install chromium`. The Docker image includes it.
 - With `PDF_CHROMIUM_SANDBOX=auto` (default), Chromium first starts with its sandbox and, in a container without a suitable seccomp profile, falls back once to `--no-sandbox` – with a warning in the log. That is expected; background in [Security](/en/docs/security#pdf-renderer).
 - PDFs need 300–500 MB of memory per run. On small servers, don't run large PDF batches and backups at the same time.
 

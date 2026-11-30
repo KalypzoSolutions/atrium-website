@@ -12,7 +12,7 @@ For production, Atrium ships a hardened `docker-compose.yml`. It starts PostgreS
 
 | File / service | Purpose |
 |---|---|
-| `Dockerfile` | multi-stage build on `node:24.22.0-bookworm-slim` (pinned by digest), includes Chromium for PDF, runs as user `app` (UID 10001), health check on `/api/v1/health` |
+| `Dockerfile` | multi-stage build on `oven/bun:1.4.4-slim` (pinned by digest), includes the Chromium headless shell for PDF, runs as user `app` (UID 10001), health check on `/api/v1/health` |
 | `db` | PostgreSQL 17, volume `db-data`, health check via `pg_isready` |
 | `app` | Atrium, built from the `Dockerfile`; port 3000 bound to `127.0.0.1` only |
 | `nginx` (profile `proxy`) | reverse proxy with HTTP→HTTPS redirect, TLS, per-path size limits |
@@ -23,7 +23,7 @@ All images are pinned to a fixed version and digest.
 ## Requirements
 
 - A Linux server with Docker and Docker Compose
-- Recommended: **4 GB RAM, 2 vCPUs**. By default the application may use up to 4 GB (`APP_MEM_LIMIT`) because rebuilding during module installation needs about 3.5 GB; without module installation, about 1.5 GB is enough.
+- Recommended: **4 GB RAM, 2 vCPUs**. By default the application may use up to 2 GB (`APP_MEM_LIMIT`). Compiling a module during installation needs about 1 GB including the app; the rest is left for Chromium (PDF).
 - A domain with a TLS certificate (for the nginx profile)
 - Outbound access to `api.github.com` and `codeload.github.com` (module sources) and, if needed, `registry.npmjs.org`
 
@@ -182,11 +182,11 @@ What you should additionally check as an operator is summarized in the [hardenin
 
 ### Resources
 
-By default, `app` may use up to 4 GB of memory and 1 CPU, `db` 1 GB and 1 CPU, `nginx` and `db-backup` 0.5 CPU each. All limits, their variables and a recommendation for small servers are listed under [Configuration](/en/docs/configuration#resources).
+By default, `app` may use up to 2 GB of memory and 1 CPU, `db` 1 GB and 1 CPU, `nginx` and `db-backup` 0.5 CPU each. All limits, their variables and a recommendation for small servers are listed under [Configuration](/en/docs/configuration#resources).
 
 ## Updates and shutdown
 
-An update consists of `git pull`, rebuilding `app` and restarting it; migrations run automatically. Create a backup first – migrations are not automatically reversible. The commands, rollback, pinned images, module rebuilds and shutdown behavior are covered in [Updates](/en/docs/updates#with-docker-compose).
+An update consists of `git pull`, rebuilding `app` and restarting it; migrations run automatically. Create a backup first – migrations are not automatically reversible. The commands, rollback, pinned images, recompiling the modules and shutdown behavior are covered in [Updates](/en/docs/updates#with-docker-compose).
 
 ## Health checks
 

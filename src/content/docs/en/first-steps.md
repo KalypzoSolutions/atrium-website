@@ -56,7 +56,7 @@ Two-factor authentication (2FA) is strongly recommended for administrators – t
 
 ## Forgot password
 
-**Forgot password?** on the sign-in page requests a link. It is valid for **one hour**; after the reset all sessions are ended. The response deliberately does not reveal whether an account exists for the address. This requires configured [email delivery](/en/docs/settings#email-delivery).
+**Forgot password?** on the sign-in page requests a link. It is valid for **one hour**, but expires immediately if the account's email address is changed; after the reset all sessions are ended. The response deliberately does not reveal whether an account exists for the address. This requires configured [email delivery](/en/docs/settings#email-delivery).
 
 <DocShot name="27-forgot-password" lang="en" />
 

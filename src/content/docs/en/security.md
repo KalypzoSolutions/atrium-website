@@ -14,7 +14,7 @@ Atrium is built for handling personal data. This page summarizes how sign-in, pe
 - Passwords must be 12–128 characters long.
 - **Two-factor authentication** via TOTP with backup codes, enabled in the profile.
 - Sessions last 7 days and are renewed after one day. Cookies are `HttpOnly`, `SameSite=Lax` and `Secure` over HTTPS. Users can view and revoke active sessions in their profile.
-- Password reset via email: the link is valid for one hour, after which all sessions are ended. The response doesn't reveal whether an account exists.
+- Password reset via email: the link is valid for one hour, after which all sessions are ended. The response doesn't reveal whether an account exists. If an account's email address is changed (by the person themselves or in administration), open reset links sent to the old address become invalid immediately.
 
 ### Brute-force protection
 

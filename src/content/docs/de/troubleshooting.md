@@ -30,7 +30,7 @@ curl -i https://intern.example.org/api/v1/health
 | Fehler zu `ORIGIN` | `ORIGIN` ist im Produktivbetrieb Pflicht und muss mit `https://` beginnen (Ausnahme `localhost`/`127.0.0.1`). |
 | Dienst startet nicht, Fehler zu `cpus` | Ein `*_CPUS`-Wert ist größer als die Zahl der CPU-Kerne des Hosts. Werte senken. |
 | Kein Administrator angelegt | `INITIAL_ADMIN_EMAIL`/`INITIAL_ADMIN_PASSWORD` fehlen, das Passwort ist kürzer als 12 Zeichen oder es existiert bereits ein Administrator. |
-| App bleibt lange „starting“ nach einem Update | Der Supervisor baut installierte Module für die neue Core-Version neu. Das darf bis zu 15 Minuten dauern; bis dahin läuft der mitgelieferte Build. Siehe [Updates](/de/docs/updates#installierte-module-und-core-versionen). |
+| Module nach einem Update kurz nicht erreichbar | Der Supervisor kompiliert installierte Module für die neue Core-Version neu – meist unter einer Minute. Die App selbst ist sofort da; betroffene Module antworten so lange mit `503`. Siehe [Updates](/de/docs/updates#installierte-module-und-core-versionen). |
 
 ### Sicherungsdienst ist „unhealthy“
 
@@ -127,19 +127,22 @@ Startet die App mit einem **anderen** `APP_SECRET` als vorher, sind alle verschl
 | Meldung | Ursache und Lösung |
 |---|---|
 | „Installieren ist auf diesem Server ausgeschaltet (ATRIUM_MODULE_INSTALL)“ | `ATRIUM_MODULE_INSTALL=supervisor` setzen (Standard im Image). Die Vorschau funktioniert auch so. |
-| „Der Server läuft nicht unter dem Supervisor“ | Die App wurde mit `node build` statt über das Image bzw. `scripts/supervisor.mjs` gestartet. |
+| „Der Server läuft nicht unter dem Supervisor“ | Die App wurde direkt mit `bun ./build/index.js` statt über das Image bzw. `scripts/supervisor.mjs` gestartet. |
 | „GitHub-Abruflimit erreicht“ | Später erneut versuchen oder unter **Module → Installieren** ein GitHub-Token hinterlegen. |
 | „Repository nicht gefunden (oder privat ohne Token)“ | Link prüfen; für private Repositorys ein Token mit Lesezugriff hinterlegen. |
 | „Quelle … ist nicht freigegeben“ / ZIP gesperrt | Die Liste **Erlaubte Quellen** ist gesetzt. Quelle ergänzen oder Liste leeren. |
-| „Es läuft bereits ein Neubau“ | Warten, bis der laufende Neubau fertig ist. |
-| Neubau schlägt fehl oder bricht ab | Das **Protokoll** auf der Installationsseite lesen. Häufig fehlt Arbeitsspeicher: Der Neubau braucht rund 3,5 GB (`APP_MEM_LIMIT` Standard 4 GB, Heap über `ATRIUM_BUILD_HEAP`). Die vorige Version bleibt in Betrieb. |
-| Modul „Defekt“ | Das Modul verletzt eine Regel (Manifest, Migrationen, Rechte). Die Begründung steht in der Modulliste; meist hilft ein Update des Moduls. |
+| „Es läuft bereits eine Installation – bitte warten.“ | Warten, bis der laufende Auftrag fertig ist. |
+| Installation schlägt fehl oder bricht ab | Das **Protokoll** auf der Installationsseite lesen. Die vorige Modulliste bleibt in Betrieb. Ein Kompilierfehler nennt seine Art, z. B. fehlendes Paket oder verbotener Import. |
+| Modul „Defekt“ | Das Modul verletzt eine Regel (Manifest, Migrationen, Rechte) oder lässt sich nicht laden. Die Begründung steht in der Modulliste; meist hilft ein Update des Moduls. |
+| „Paket „x“ fehlt – Modul aktualisieren“ | Das Modul importiert ein npm-Paket, das es nicht in `atrium-module.json` unter `npm` angibt. Nur dieses Modul fällt aus. Abhilfe: neue Version des Moduls installieren oder den Fehler beim Herausgeber melden. |
+| „Wird für die neue Version vorbereitet“, Seiten des Moduls antworten mit `503` | Nach einem Core-Update kompiliert der Server das Modul neu. Das ist normal und dauert meist unter einer Minute; bleibt der Zustand, das Protokoll prüfen. |
+| „Lässt sich für diese Core-Version nicht kompilieren – Modul aktualisieren“ | Das Modul passt nicht zur neuen Core-Version. Eine aktuelle Version des Moduls installieren. |
 
 Ausgehend müssen `api.github.com`, `codeload.github.com` und für Module mit eigenen Paketen `registry.npmjs.org` erreichbar sein.
 
 ### PDF-Erzeugung
 
-- **Lokal** fehlt oft Chromium: `npx playwright install chromium`. Im Docker-Image ist es enthalten.
+- **Lokal** fehlt oft Chromium: `bun run playwright install chromium`. Im Docker-Image ist es enthalten.
 - Mit `PDF_CHROMIUM_SANDBOX=auto` (Standard) startet Chromium erst mit Sandbox und fällt im Container ohne passendes seccomp-Profil einmalig auf `--no-sandbox` zurück – mit einer Warnung im Log. Das ist erwartet; Hintergründe unter [Sicherheit](/de/docs/security#pdf-renderer).
 - PDFs brauchen pro Lauf 300–500 MB Arbeitsspeicher. Starten Sie auf kleinen Servern große PDF-Massenläufe und Sicherungen nicht gleichzeitig.
 

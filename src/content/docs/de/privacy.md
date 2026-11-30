@@ -71,6 +71,7 @@ Alle Verbindungen zu externen Diensten gehen **vom Server** aus, nicht vom Brows
 | KI-Anbieter | nur auf Knopfdruck in der Schreibhilfe bzw. wenn Module die KI nutzen | Text im Feld und Eckdaten; E-Mail-Adressen, Telefonnummern und IBANs vorher maskiert |
 | Web-Push-Dienste (Google, Apple, Mozilla, Microsoft) | nur für Personen, die Push aktiviert haben | Titel, kurzer Text und Link-Pfad, Ende-zu-Ende verschlüsselt |
 | GitHub | nur beim Laden einer Modulquelle | Repository und Ref, optional das GitHub-Token – keine Personendaten |
+| Kalypzo-Marktplatz (`atrium.kalypzo.de`) | stündlich und bei manueller Aktualisierung des Reiters **Marktplatz**, abschaltbar über die Marktplatz-Adresse | keine Instanz- oder Personendaten; der Dienst sieht die Server-Adresse und technische HTTP-Header |
 
 Schließen Sie mit Mail-, Speicher- und KI-Anbieter, sofern Sie sie nicht selbst betreiben, einen Auftragsverarbeitungsvertrag ab und prüfen Sie bei Anbietern außerhalb der EU die Übermittlungsgrundlage. Module können weitere Empfänger hinzufügen – deren Dokumentation nennt sie.
 

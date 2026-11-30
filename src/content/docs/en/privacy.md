@@ -71,6 +71,7 @@ All connections to external services originate **from the server**, not from use
 | AI provider | only on demand in the writing assistant, or when modules use AI | the text in the field and key facts; email addresses, phone numbers and IBANs masked first |
 | Web Push services (Google, Apple, Mozilla, Microsoft) | only for people who turned on push | title, short text and link path, end-to-end encrypted |
 | GitHub | only when loading a module source | repository and ref, optionally the GitHub token – no personal data |
+| Kalypzo marketplace (`atrium.kalypzo.de`) | hourly and when the **Marketplace** tab is refreshed manually; can be turned off via the marketplace URL | no instance or personal data; the service sees the server address and technical HTTP headers |
 
 Sign a data processing agreement with mail, storage and AI providers unless you run them yourself, and check the legal basis for transfers to providers outside the EU. Modules can add further recipients – their documentation names them.
 

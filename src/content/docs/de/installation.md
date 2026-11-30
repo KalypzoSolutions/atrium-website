@@ -12,7 +12,7 @@ Für den Produktivbetrieb liefert Atrium eine gehärtete `docker-compose.yml` mi
 
 | Datei / Dienst | Zweck |
 |---|---|
-| `Dockerfile` | Multi-Stage-Build auf `node:24.22.0-bookworm-slim` (gepinnt mit Digest), enthält Chromium für PDF, läuft als Benutzer `app` (UID 10001), Healthcheck auf `/api/v1/health` |
+| `Dockerfile` | Multi-Stage-Build auf `oven/bun:1.4.4-slim` (gepinnt mit Digest), enthält die Chromium-Headless-Shell für PDF, läuft als Benutzer `app` (UID 10001), Healthcheck auf `/api/v1/health` |
 | `db` | PostgreSQL 17, Volume `db-data`, Healthcheck mit `pg_isready` |
 | `app` | Atrium, gebaut aus dem `Dockerfile`; Port 3000 nur auf `127.0.0.1` |
 | `nginx` (Profil `proxy`) | Reverse Proxy mit HTTP→HTTPS, TLS, Größengrenzen je Pfad |
@@ -23,7 +23,7 @@ Alle Images sind mit fester Version und Digest gepinnt.
 ## Voraussetzungen
 
 - Linux-Server mit Docker und Docker Compose
-- Empfehlung: **4 GB RAM, 2 vCPU**. Die Anwendung darf standardmäßig bis zu 4 GB belegen (`APP_MEM_LIMIT`), weil der Neubau beim Installieren von Modulen rund 3,5 GB braucht; ohne Modulinstallation genügen etwa 1,5 GB.
+- Empfehlung: **4 GB RAM, 2 vCPU**. Die Anwendung darf standardmäßig bis zu 2 GB belegen (`APP_MEM_LIMIT`). Das Kompilieren eines Moduls bei der Installation braucht samt App rund 1 GB; der Rest bleibt für Chromium (PDF).
 - Eine Domain mit TLS-Zertifikat (für das nginx-Profil)
 - Ausgehender Zugriff auf `api.github.com` und `codeload.github.com` (Modulquellen) sowie ggf. `registry.npmjs.org`
 
@@ -182,11 +182,11 @@ Was Sie als Betreiber zusätzlich prüfen sollten, fasst die [Härtungs-Checklis
 
 ### Ressourcen
 
-Standardmäßig darf `app` bis zu 4 GB Speicher und 1 CPU belegen, `db` 1 GB und 1 CPU, `nginx` und `db-backup` jeweils 0,5 CPU. Alle Grenzen, die zugehörigen Variablen und eine Empfehlung für kleine Server stehen unter [Konfiguration](/de/docs/configuration#ressourcen).
+Standardmäßig darf `app` bis zu 2 GB Speicher und 1 CPU belegen, `db` 1 GB und 1 CPU, `nginx` und `db-backup` jeweils 0,5 CPU. Alle Grenzen, die zugehörigen Variablen und eine Empfehlung für kleine Server stehen unter [Konfiguration](/de/docs/configuration#ressourcen).
 
 ## Updates und Herunterfahren
 
-Ein Update besteht aus `git pull`, einem Neubau von `app` und einem Neustart; die Migrationen laufen dabei automatisch. Erstellen Sie vorher eine Sicherung – Migrationen sind nicht automatisch umkehrbar. Die Befehle, Rollback, gepinnte Images, Modul-Neubau und das Verhalten beim Herunterfahren beschreibt [Updates](/de/docs/updates#mit-docker-compose).
+Ein Update besteht aus `git pull`, einem Neubau von `app` und einem Neustart; die Migrationen laufen dabei automatisch. Erstellen Sie vorher eine Sicherung – Migrationen sind nicht automatisch umkehrbar. Die Befehle, Rollback, gepinnte Images, das Neukompilieren der Module und das Verhalten beim Herunterfahren beschreibt [Updates](/de/docs/updates#mit-docker-compose).
 
 ## Healthchecks
 

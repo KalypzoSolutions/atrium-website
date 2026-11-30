@@ -29,7 +29,7 @@ Browser / externe Dienste
 | Schicht | Ort | Aufgabe |
 |---|---|---|
 | **Core-Services** | `src/lib/server/core` | Authentifizierung, Berechtigungen, Module, Einstellungen, API, Datenbank, PDF, KI, Speicher, Bilder, Audit, Jobs, Suche, Sicherung, Datenschutz, System. Liegen unter `$lib/server` – SvelteKit verhindert, dass sie in Client-Bundles geraten. |
-| **Modul-SDK** | `src/lib/sdk` (`server`, `client`, `types`) | Die einzige erlaubte Schnittstelle für Module. ESLint erzwingt die Grenze. |
+| **Modul-SDK** | `src/lib/sdk` (`server`, `client`, `types`) | Die einzige erlaubte Schnittstelle für Module. Der Prüfer `tools/module-boundaries.ts` (`bun run lint`) erzwingt die Grenze. |
 | **Module** | `modules/<id>` | Manifest, Endpunkte, Migrationen, Oberfläche |
 | **Administration** | `src/routes/(internal)/admin`, URLs unter `/admin` | Nutzt die Core-Services direkt in Load-Funktionen und Actions mit `locals.ctx`. Seitenleiste, Übersicht, Reiter und Befehlspalette stammen aus einer gemeinsamen Registry. |
 
@@ -110,12 +110,16 @@ Core-Jobs sind z. B. `core.housekeeping` (Aufbewahrungsfristen) und `core.notifi
 
 ## Modulinstallation zur Laufzeit
 
-Das Docker-Image startet nicht `node build`, sondern `scripts/supervisor.mjs`. Der Supervisor startet die App als Kindprozess und baut sie neu, wenn Module installiert werden (Bedienung siehe [Module verwalten](/de/docs/module-management)):
+Das Docker-Image startet nicht `bun ./build/index.js`, sondern `scripts/supervisor.mjs`. Der Supervisor startet die App als Kindprozess – **immer aus dem mitgelieferten Build** – und kompiliert installierte Module **einzeln** zu Bundles, die die App zur Laufzeit lädt (Bedienung siehe [Module verwalten](/de/docs/module-management)):
 
-1. Module der laufenden Generation kopieren, neuen Inhalt einspielen (muss zum Inhaltshash der Vorschau passen), eigene npm-Pakete der Module installieren,
-2. `svelte-kit sync` und `vite build` in eine neue **Generation** unter `/data/atrium/gen/<id>`,
-3. Probelauf: Module laden und prüfen, ohne Datenbank,
-4. Tausch und Neustart, Health-Prüfung (120 s) – sonst Rückkehr zur vorigen Generation.
+1. Auftrag einspielen (Inhalt muss zum Inhaltshash der Vorschau passen),
+2. jedes geänderte Modul mit dem Modul-Compiler (`scripts/module-compiler`) übersetzen: eigene npm-Pakete installieren (`--ignore-scripts`) und ins Bundle bündeln – einige Sekunden je Modul,
+3. Probelauf mit der neuen Modulliste: Module laden und prüfen, ohne Datenbank,
+4. Tausch der aktiven Liste, kurzer Neustart, Health-Prüfung (120 s) – sonst Rückkehr zur vorigen Liste.
+
+Bundles liegen unter `/data/atrium/bundles/` und hängen an der **Host-ABI** des Core (Core- und Svelte-Version, geteilte Bausteine, `tools/host-abi.js`). Was über die ABI geteilt wird – Svelte-Laufzeit, `$app/*`, `toast` und auf dem Server das ganze SDK –, bekommt das Modul vom Core statt einer eigenen Kopie. Ändert sich die ABI mit einem Core-Update, startet die App sofort; die betroffenen Module antworten mit `503`, bis der Supervisor sie neu kompiliert hat.
+
+Lässt sich ein Modul nicht laden (z. B. fehlendes npm-Paket), wird nur dieses Modul „Defekt“, die App startet ohne es. Stürzt die App trotzdem wiederholt ab, fällt der Supervisor auf die vorige Liste zurück; solange ein Auftrag läuft, startet er stattdessen mit wachsender Pause neu.
 
 ## Entscheidungen
 

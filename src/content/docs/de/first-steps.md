@@ -56,7 +56,7 @@ Für Administratoren ist die Zwei-Faktor-Anmeldung (2FA) dringend empfohlen. Die
 
 ## Passwort vergessen
 
-Über **Passwort vergessen?** auf der Anmeldeseite fordern Sie einen Link an. Er ist **eine Stunde** gültig; nach dem Zurücksetzen werden alle Sitzungen beendet. Die Antwort verrät bewusst nicht, ob zu der Adresse ein Konto existiert. Voraussetzung ist ein eingerichteter [E-Mail-Versand](/de/docs/settings#e-mail-versand).
+Über **Passwort vergessen?** auf der Anmeldeseite fordern Sie einen Link an. Er ist **eine Stunde** gültig, verfällt aber sofort, wenn die E-Mail-Adresse des Kontos geändert wird; nach dem Zurücksetzen werden alle Sitzungen beendet. Die Antwort verrät bewusst nicht, ob zu der Adresse ein Konto existiert. Voraussetzung ist ein eingerichteter [E-Mail-Versand](/de/docs/settings#e-mail-versand).
 
 <DocShot name="27-forgot-password" lang="de" />
 

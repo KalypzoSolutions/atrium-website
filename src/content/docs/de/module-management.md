@@ -26,7 +26,7 @@ Außerdem muss der Server das Installieren erlauben: Die mitgelieferten Docker-I
 
 ## Module installieren
 
-Die Installation läuft in drei Schritten im Reiter **Installieren**; danach baut der Server die Anwendung neu.
+Die Installation läuft in drei Schritten im Reiter **Installieren**; danach kompiliert der Server die neuen Module und startet kurz neu.
 
 ### 1. Quelle wählen
 
@@ -44,7 +44,7 @@ github:org/repo/modules/kasse#v2.0.0
 
 Öffentliche Quellen sind etwa [atrium-basic-modules](https://github.com/KalypzoSolutions/atrium-basic-modules) (Termine, Dateien, Notizen, Aufgaben, Whiteboards) und [ep-intern-modules](https://github.com/Stamm-Edelweisspiraten/ep-intern-modules).
 
-> **Tipp:** Weitere Quellen finden Sie im [Marktplatz](/de/marktplatz). Dort kopieren Sie den GitHub-Link einer Quelle und fügen ihn hier ein – mehr dazu unter [Modul-Marktplatz](/de/docs/marketplace).
+> **Tipp:** Weitere Quellen finden Sie im Reiter [Marktplatz](#marktplatz) oder auf der Website im [Marktplatz](/de/marktplatz). Dort kopieren Sie den GitHub-Link einer Quelle und fügen ihn hier ein – mehr dazu unter [Modul-Marktplatz](/de/docs/marketplace).
 
 ### 2. Module auswählen
 
@@ -57,7 +57,7 @@ Atrium liest den Katalog `atrium-modules.json` der Quelle und zeigt alle enthalt
 Die Vorschau führt **keinen Modulcode aus**. Sie zeigt für jedes Modul:
 
 - Version, Quelle mit Commit und die benötigte Core-Version,
-- **neue und entfallende Rechte**, neue **Datenbank-Migrationen**, eigene **npm-Pakete** und die Zahl der Dateien,
+- **neue und entfallende Rechte**, neue **Datenbank-Migrationen**, eigene **npm-Pakete** (werden beim Kompilieren installiert und ins Modul gebündelt) und die Zahl der Dateien,
 - automatisch ergänzte Abhängigkeiten und empfohlene optionale Module,
 - Hinweise aus einem Import-Scan, z. B. „liest Umgebungsvariablen (process.env)“, „startet Prozesse (child_process)“ oder „öffnet Netzwerkverbindungen“.
 
@@ -65,15 +65,15 @@ Die Vorschau führt **keinen Modulcode aus**. Sie zeigt für jedes Modul:
 
 Ist alles in Ordnung, bestätigen Sie **Ich habe die Quelle geprüft und vertraue ihr.**, geben Ihr Konto-Passwort (und ggf. den 2FA-Code) ein und klicken auf **Installieren**.
 
-Die Installation ist **gesperrt**, wenn zum Beispiel die Core-Version nicht passt, eine bereits angewendete Migration verändert wurde oder fehlt, ein npm-Paket mit dem Core kollidiert oder eine Abhängigkeit nicht auflösbar ist. Die Vorschau nennt dann den Grund.
+Die Installation ist **gesperrt**, wenn zum Beispiel die Core-Version nicht passt, eine bereits angewendete Migration verändert wurde oder fehlt, ein npm-Paket in anderer Version als ein vom Core geteiltes Paket (`svelte`, `zod`, `drizzle-orm`, `svelte-sonner`) verlangt wird oder eine Abhängigkeit nicht auflösbar ist. Die Vorschau nennt dann den Grund.
 
-### Neubau und Neustart
+### Kompilieren und Neustart
 
-Nach dem Bestätigen baut der Server die Anwendung mit den neuen Modulen neu: Dateien kopieren, Pakete installieren, bauen, probeweise starten und erst nach erfolgreicher Health-Prüfung umschalten. Die Seite zeigt den Fortschritt (Wartet, Baut, Prüft, Startet neu) und aktualisiert sich selbst. Die Ausfallzeit entspricht einem Neustart von wenigen Sekunden; schlägt die Prüfung fehl, bleibt die vorige Version in Betrieb.
+Nach dem Bestätigen baut der Server **nicht** die ganze Anwendung neu, sondern kompiliert nur die neuen oder geänderten Module – einzeln, in wenigen Sekunden je Modul. Dabei installiert er die eigenen npm-Pakete der Module (ohne Install-Skripte) und bündelt sie ins Modul. Danach startet er die App probeweise mit der neuen Modulliste, schaltet um, startet kurz neu und prüft die Health. Die Seite zeigt den Fortschritt (Wartet, Baut, Prüft, Startet neu) und aktualisiert sich selbst. Die Ausfallzeit entspricht einem Neustart von wenigen Sekunden; schlägt etwas fehl, bleibt die vorige Modulliste in Betrieb.
 
 Anschließend stehen die Module unter **Installiert** bereit – zunächst deaktiviert. Aktivieren Sie sie dort (siehe [Installierte Module](#installierte-module)).
 
-> **Tipp:** Der Neubau braucht Arbeitsspeicher (rund 3,5 GB). Die mitgelieferten Compose-Dateien erlauben der App deshalb bis zu 4 GB. Für ausgehende Verbindungen müssen `api.github.com`, `codeload.github.com` und bei Modulen mit eigenen Paketen `registry.npmjs.org` erreichbar sein.
+> **Tipp:** Das Kompilieren braucht samt laufender App rund 1 GB Arbeitsspeicher; die mitgelieferten Compose-Dateien erlauben der App 2 GB. Für ausgehende Verbindungen müssen `api.github.com`, `codeload.github.com` und bei Modulen mit eigenen Paketen `registry.npmjs.org` erreichbar sein.
 
 ### GitHub-Token und erlaubte Quellen
 
@@ -85,9 +85,11 @@ Unterhalb des Quellen-Formulars im Reiter **Installieren** finden Sie zwei Einst
 ### Was Atrium bei der Installation prüft
 
 - GitHub-Refs werden auf einen festen **Commit** aufgelöst; gespeichert werden Quelle, Commit und Inhaltshash. Abgerufen wird nur von `api.github.com` und `codeload.github.com`.
-- Archive werden nur im Speicher entpackt: keine Symlinks, keine Pfade mit `..`, keine versteckten Dateien, kein `.git` und kein `node_modules`, höchstens 5000 Dateien und 50 MB (je Datei höchstens 10 MB).
+- Archive werden nur im Speicher entpackt: keine Pfade mit `..`, keine versteckten Dateien, kein `.git` und kein `node_modules`, höchstens 5000 Dateien und 50 MB (je Datei höchstens 10 MB). Symlinks werden nie entpackt.
+- Erlaubte Dateitypen und das Symlink-Verbot gelten **je Modulordner**: Ein `Dockerfile`, `bun.lock` oder Symlink an anderer Stelle im Repository stört nicht. Enthält ein Modul selbst eine verbotene Datei, erscheint nur dieses Modul als Problem; die übrigen Module derselben Quelle bleiben installierbar.
 - Bereits angewendete Migrationen dürfen sich nicht ändern; neue müssen hinter den angewendeten einsortiert sein.
-- Eine Vorschau ist 15 Minuten gültig und an Person und Inhalt gebunden. Jede Installation wird im Audit-Log protokolliert.
+- Eine Vorschau ist 15 Minuten gültig, an Person und Inhalt gebunden und lässt sich nur **einmal** verwenden – ein doppelter Klick installiert nicht zweimal. Jede Installation wird im Audit-Log protokolliert.
+- Ein Modul wird erst in einen temporären Ordner geschrieben und dann getauscht. Scheitert das Schreiben (z. B. volle Platte), bleibt die bisherige Version unverändert.
 
 ## Installierte Module
 
@@ -98,11 +100,23 @@ Der Reiter **Installiert** listet alle Module im aktuellen Build mit Version, He
 - **Aktivieren:** Neu installierte Module sind zunächst **deaktiviert**. Beim Aktivieren legt Atrium das Datenbankschema des Moduls an und führt seine Migrationen aus. Danach erscheint das Modul in der Navigation und in der API, und seine Rechte wirken (die Rolle *Administrator* erhält sie automatisch).
 - **Deaktivieren:** Das Modul verschwindet aus Navigation und API, seine Rechte wirken nicht mehr – **Daten bleiben erhalten**. Ein Modul, von dem andere aktive Module abhängen, lässt sich erst deaktivieren, wenn diese deaktiviert sind.
 
+### Sammelaktionen
+
+Über die Kästchen vor den Modulen (oder **Alle auswählen**) wählen Sie bis zu **100 Module** auf einmal. Die Leiste **Sammelaktionen** bietet dann:
+
+- **Aktivieren:** Abhängigkeiten werden zuerst aktiviert. Fehlen inaktive harte Abhängigkeiten, fragt Atrium **Abhängigkeiten mitaktivieren?** und aktiviert sie auf Wunsch mit.
+- **Deaktivieren:** Abhängige Module werden zuerst deaktiviert. Sind andere aktive Module außerhalb der Auswahl betroffen, weist der Dialog darauf hin.
+- **Nach Updates suchen:** nur für die ausgewählten Module.
+- **Entfernen:** nur, wenn alle ausgewählten Module inaktiv sind und kein Modul außerhalb der Auswahl sie braucht. Eine erneute Anmeldung genügt für alle, der Server startet nur einmal neu; Daten können Sie behalten oder löschen (wie unter [Entfernen](#entfernen)).
+
+Das Ergebnis erscheint als Zusammenfassung („… erfolgreich, … fehlgeschlagen“); Fehler werden je Modul angezeigt.
+
 ### Zustände „Defekt“ und „Nicht installiert“
 
 Unter **Nicht geladen** zeigt Atrium Module, die nicht laufen – Ihre Daten bleiben dabei erhalten:
 
-- **Defekt:** Das Modul ist vorhanden, verletzt aber eine Regel (z. B. ungültiges Manifest oder fehlende Migration). Es wird nicht geladen; die Begründung steht dabei. Abhilfe ist meist ein Update des Moduls.
+- **Defekt:** Das Modul ist vorhanden, lässt sich aber nicht laden – z. B. wegen eines ungültigen Manifests, einer fehlenden Migration oder eines fehlenden npm-Pakets („Paket „x“ fehlt – Modul aktualisieren“). Nur dieses Modul fällt aus, die App und alle anderen Module laufen weiter; die Begründung steht dabei. Abhilfe ist meist ein Update des Moduls.
+- **Wird für die neue Version vorbereitet:** Nach einem Core-Update kompiliert der Server das Modul neu. Bis dahin antworten seine Seiten mit `503`; danach ist es von selbst wieder da (siehe [Updates](/de/docs/updates#installierte-module-und-core-versionen)).
 - **Nicht installiert:** Laut Datenbank war das Modul da (ggf. „war aktiv“), der Code fehlt aber im laufenden Stand – etwa nach einer Wiederherstellung auf einem neuen Server. Installieren Sie es erneut oder löschen Sie mit **Daten löschen** seine Reste.
 
 Fehlen nach einer Wiederherstellung oder dem Verlust des Daten-Volumes mehrere installierte Module, bietet die Seite oben **Aus der Datenbank wiederherstellen** an: GitHub-Module werden am gespeicherten Commit neu geladen; ZIP-Module nur, solange die Datei noch auf dem Server liegt.
@@ -117,10 +131,21 @@ Module, die direkt im Build enthalten sind (Herkunft „im Build enthalten“), 
 
 ## Entfernen
 
-**Entfernen …** steht nur für deaktivierte Module zur Verfügung, die kein anderes Modul mehr braucht. Der Server baut danach ohne das Modul neu.
+**Entfernen …** steht nur für deaktivierte Module zur Verfügung, die kein anderes Modul mehr braucht. Der Server startet danach kurz ohne das Modul neu. Herkunft und Commit des Moduls löscht Atrium erst, wenn das erfolgreich war – scheitert der Vorgang, läuft das Modul weiter und bleibt für Updates und Sicherungen sichtbar.
 
 - **Standard – Daten behalten:** Tabellen, Einstellungen, Rechte und Dateien bleiben erhalten und sind nach einer erneuten Installation wieder da.
 - **Daten löschen:** löscht endgültig Schema, Migrationsstand, Rechte samt Rollen- und Einzelrechten, Einstellungen, Benachrichtigungs-Einstellungen, Job-Läufe und Dateien des Moduls. Zur Bestätigung geben Sie die Modul-ID ein.
+
+## Marktplatz
+
+Der Reiter **Marktplatz** zeigt den öffentlichen Modulkatalog direkt in Atrium – mit Suche und Filtern wie auf der [Website](/de/marktplatz). Ein Installationslink öffnet den Reiter **Installieren** mit vorbelegter Quelle; danach geht es weiter wie unter [Module installieren](#module-installieren).
+
+> **Warnung:** Ein Eintrag im Marktplatz ist **keine Sicherheitsprüfung**. Prüfen Sie Quelle und Vorschau vor jeder Installation.
+
+- Der Server lädt den Katalog von `https://atrium.kalypzo.de/marketplace/v1/index.json`, hält ihn 15 Minuten im Speicher und speichert die letzte gültige Fassung in der Datenbank. Der Job `core.marketplace-refresh` aktualisiert ihn stündlich; zusätzlich können Sie ihn von Hand aktualisieren.
+- Die Adresse legen Sie in den **Marktplatz-Einstellungen** fest (Einstellung `core.modules.marketplaceUrl`, nur `https://`). Leer schaltet den Abruf ab; die Installation per Link oder ZIP bleibt möglich. Die Umgebungsvariable `ATRIUM_MARKETPLACE_URL` belegt die Einstellung beim ersten Start vor.
+- Ist der Marktplatz nicht erreichbar, läuft Atrium normal weiter und zeigt die zuletzt gespeicherte Fassung.
+- Beim Abruf sendet Atrium keine Instanz- oder Personendaten; der Dienst sieht nur die Server-Adresse.
 
 ## Verlauf
 

@@ -63,7 +63,7 @@ await core.database.forModule('members').transaction(async (tx) => {
 });
 ```
 
-Nur mit der **eigenen** Modul-ID – ESLint meldet fremde IDs. Rufen Sie andere Core-Services (Speicher, Audit, Mail, Benachrichtigungen) nie innerhalb dieser Transaktion auf, sondern davor oder danach.
+Nur mit der **eigenen** Modul-ID – `bun run lint` meldet fremde IDs. Rufen Sie andere Core-Services (Speicher, Audit, Mail, Benachrichtigungen) nie innerhalb dieser Transaktion auf, sondern davor oder danach.
 
 ### core.crypto
 
