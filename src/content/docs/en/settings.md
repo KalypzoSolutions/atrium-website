@@ -36,6 +36,12 @@ Everything business-related – email, storage, AI, PDF, appearance – is confi
 | **Privacy policy (URL), legal notice (URL)** | Links in the footer of the sign-in page and all public pages. If a link is missing, the page points it out. |
 | **Notify users when an administrator acts as them** | Email to the person when “Act as user” starts |
 
+### Maintenance mode
+
+The **Maintenance mode** card locks Atrium for all accounts without the `core.maintenance.access` permission, optionally with a note for the maintenance page. Only accounts with this permission can switch it. Details: [Maintenance mode](/en/docs/maintenance).
+
+<DocShot name="32-maintenance-settings" lang="en" crop="460" />
+
 ### Retention periods
 
 Also on the **General** tab, you set how long logs are kept. The daily job `core.housekeeping` enforces these periods. Set them to match your record of processing activities (background under [Privacy → Retention periods](/en/docs/privacy#retention-periods)):

@@ -412,5 +412,45 @@
 		"caption_de": "Administration → Datensicherung, Reiter „Import“: in vier Schritten (Datei wählen, Passwörter, Vorschau, Bestätigen) eine .atriumbackup-Datei hochladen, prüfen und wiederherstellen oder zusammenführen.",
 		"caption_en": "Administration → Backup, “Import” tab: in four steps (choose file, passwords, preview, confirm) upload an .atriumbackup file, check it and restore or merge it.",
 		"route": "/admin/backup?tab=import"
+	},
+	{
+		"file": "32-maintenance-settings.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Wartungsmodus einschalten",
+		"title_en": "Switch on maintenance mode",
+		"caption_de": "Einstellungen → Allgemein, Karte „Wartungsmodus“: Haken setzen, optional einen Hinweis für die Wartungsseite eintragen und speichern. Schalten dürfen nur Konten mit dem Recht „Während der Wartung anmelden“.",
+		"caption_en": "Settings → General, “Maintenance mode” card: tick the box, optionally enter a note for the maintenance page and save. Only accounts with the “Sign in during maintenance” permission can switch it.",
+		"route": "/admin/settings/general#maintenance"
+	},
+	{
+		"file": "32b-maintenance-banner.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Hinweisleiste im Wartungsmodus",
+		"title_en": "Notice bar in maintenance mode",
+		"caption_de": "Berechtigte Konten arbeiten im Wartungsmodus normal weiter und sehen oben eine Hinweisleiste.",
+		"caption_en": "Authorised accounts keep working normally in maintenance mode and see a notice bar at the top.",
+		"route": "/dashboard"
+	},
+	{
+		"file": "32c-maintenance-login.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Anmeldung im Wartungsmodus",
+		"title_en": "Sign-in in maintenance mode",
+		"caption_de": "Die Anmeldeseite bleibt erreichbar und weist darauf hin, dass sich gerade nur berechtigte Konten anmelden können.",
+		"caption_en": "The sign-in page stays available and points out that only authorised accounts can sign in right now.",
+		"route": "/login"
+	},
+	{
+		"file": "32d-maintenance-page.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Wartungsseite",
+		"title_en": "Maintenance page",
+		"caption_de": "Die eigenständige Wartungsseite (HTTP 503) mit dem Hinweistext der Verwaltung – auch auf öffentlichen Seiten.",
+		"caption_en": "The standalone maintenance page (HTTP 503) with the administrators’ note – on public pages, too.",
+		"route": "/p/…"
 	}
 ]

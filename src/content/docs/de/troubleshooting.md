@@ -30,7 +30,8 @@ curl -i https://intern.example.org/api/v1/health
 | Fehler zu `ORIGIN` | `ORIGIN` ist im Produktivbetrieb Pflicht und muss mit `https://` beginnen (Ausnahme `localhost`/`127.0.0.1`). |
 | Dienst startet nicht, Fehler zu `cpus` | Ein `*_CPUS`-Wert ist größer als die Zahl der CPU-Kerne des Hosts. Werte senken. |
 | Kein Administrator angelegt | `INITIAL_ADMIN_EMAIL`/`INITIAL_ADMIN_PASSWORD` fehlen, das Passwort ist kürzer als 12 Zeichen oder es existiert bereits ein Administrator. |
-| Module nach einem Update kurz nicht erreichbar | Der Supervisor kompiliert installierte Module für die neue Core-Version neu – meist unter einer Minute. Die App selbst ist sofort da; betroffene Module antworten so lange mit `503`. Siehe [Updates](/de/docs/updates#installierte-module-und-core-versionen). |
+| Module nach einem Update kurz nicht erreichbar | Der Supervisor kompiliert installierte Module für die neue Core-Version neu – meist unter einer Minute. So lange ist der [Wartungsmodus](/de/docs/maintenance) automatisch an: Konten mit `core.maintenance.access` arbeiten weiter (betroffene Module antworten mit `503`), alle anderen sehen die Wartungsseite. Siehe [Updates](/de/docs/updates#installierte-module-und-core-versionen). |
+| Alle sehen „Wartungsarbeiten“ | Der [Wartungsmodus](/de/docs/maintenance) ist an. Mit einem Konto mit `core.maintenance.access` anmelden und unter **Einstellungen → Allgemein** ausschalten. Bleibt er nach einem Update an, ist ein Modul noch „wird vorbereitet“ – Protokoll unter **Administration → Module** prüfen. |
 
 ### Sicherungsdienst ist „unhealthy“
 

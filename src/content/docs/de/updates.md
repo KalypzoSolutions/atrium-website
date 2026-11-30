@@ -43,6 +43,8 @@ Jedes kompilierte Modul gehört zu einer bestimmten Schnittstelle des Core (Core
 2. Die betroffenen Module zeigen **„Wird für die neue Version vorbereitet“**; ihre Seiten und API-Endpunkte antworten so lange mit `503`. Ihre Daten bleiben unberührt.
 3. Der Supervisor kompiliert sie aus der gespeicherten Quelle neu (wenige Sekunden je Modul) und startet die App einmal kurz neu.
 
+Solange Module neu kompiliert werden, ist der **[Wartungsmodus](/de/docs/maintenance) automatisch an**: Nur Konten mit dem Recht `core.maintenance.access` (z. B. Administratoren) können sich anmelden und arbeiten, alle anderen sehen eine Wartungsseite. Der Health-Check bleibt erreichbar. Sind alle Module bereit, endet der Wartungsmodus von selbst.
+
 Scheitert das Kompilieren, erscheint das Modul unter **Nicht geladen** als **Defekt** mit dem Grund, z. B. „Paket „x“ fehlt – Modul aktualisieren“. Die übrigen Module laufen weiter. Abhilfe ist meist ein Update des Moduls.
 
 Bestehende Installationen mit älteren Build-Generationen (`/data/atrium/gen`) übernimmt der Supervisor beim ersten Start mit dem neuen Image einmal und löscht sie danach – Sie müssen nichts tun.

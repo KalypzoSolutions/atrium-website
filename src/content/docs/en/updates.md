@@ -43,6 +43,8 @@ Each compiled module belongs to a specific core interface (core and Svelte versi
 2. The affected modules show **“Being prepared for the new version”**; their pages and API endpoints respond with `503` in the meantime. Their data stays untouched.
 3. The supervisor recompiles them from the stored source (a few seconds per module) and restarts the app briefly once.
 
+While modules are being recompiled, **[maintenance mode](/en/docs/maintenance) is on automatically**: only accounts with the `core.maintenance.access` permission (e.g. administrators) can sign in and work, everyone else sees a maintenance page. The health check stays available. Once all modules are ready, maintenance mode ends by itself.
+
 If compiling fails, the module appears under **Not loaded** as **Broken** with the reason, e.g. “Package “x” is missing – update the module”. The other modules keep running. The fix is usually an update of the module.
 
 Existing installations with older build generations (`/data/atrium/gen`) are taken over once by the supervisor on the first start with the new image and deleted afterwards – you don't have to do anything.
