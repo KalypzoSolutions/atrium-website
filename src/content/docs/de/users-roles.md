@@ -115,13 +115,14 @@ Atrium verhindert, dass jemand über die Rechteverwaltung mehr Rechte erlangt, a
 
 ### Admin-gleiche Rechte
 
-Vier Rechte erlauben faktisch die Übernahme des ganzen Systems und sind deshalb **admin-gleich**. Sie tragen in der Rollenverwaltung das Abzeichen **„Admin-gleich“** und können nur von Administratoren vergeben werden:
+Fünf Rechte erlauben faktisch die Übernahme des ganzen Systems und sind deshalb **admin-gleich**. Sie tragen in der Rollenverwaltung das Abzeichen **„Admin-gleich“** und können nur von Administratoren vergeben werden:
 
 | Recht | Warum admin-gleich |
 |---|---|
 | `core.system.backup` | Gesamt-Export aller Daten inklusive Zugangsdaten; Import einer Sicherung |
 | `core.system.reset` | Löschen beliebiger Datenbereiche inklusive Konten und Rollen |
 | `core.privacy.export` | Liest sämtliche Daten einer Person aus allen Modulen |
+| `core.system.database` | Liest alle Tabellen und ändert nach erneuter Anmeldung beliebige Daten per Feld oder SQL ([Datenbank-Browser](/de/docs/database)) |
 | `core.users.impersonate` | Handelt mit Rechten und Daten anderer Personen |
 
 Zusätzlich ist `core.modules.install` privilegiert: Module installieren dürfen nur Administratoren, denn Modulcode läuft mit vollen Rechten (siehe [Module verwalten](/de/docs/module-management)). Als Administrator gilt, wer sämtliche Core-Rechte wirksam besitzt – die Rolle „Administrator“ hat sie immer.
@@ -166,6 +167,7 @@ Diese Referenz listet alle Rechte des Core, nach Themen gegliedert. Die Rechte i
 | `core.system.backup` | Datensicherung exportieren und importieren (admin-gleich) |
 | `core.system.reset` | Datenbereiche zurücksetzen (admin-gleich) |
 | `core.privacy.export` | Datenauskunft nach DSGVO (admin-gleich) |
+| `core.system.database` | [Datenbank-Browser](/de/docs/database): Tabellen ansehen, SQL lesend; nach Freigabe bearbeiten (admin-gleich) |
 | `core.maintenance.access` | Während der Wartung anmelden und arbeiten, [Wartungsmodus](/de/docs/maintenance) schalten |
 
 ## Empfehlungen

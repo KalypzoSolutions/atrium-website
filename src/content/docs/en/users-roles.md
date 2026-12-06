@@ -115,13 +115,14 @@ Atrium prevents anyone from gaining more permissions than they have through perm
 
 ### Admin-level permissions
 
-Four permissions effectively allow taking over the whole system and are therefore **admin-level**. They carry the **“Admin-level”** badge in role management and can only be granted by administrators:
+Five permissions effectively allow taking over the whole system and are therefore **admin-level**. They carry the **“Admin-level”** badge in role management and can only be granted by administrators:
 
 | Permission | Why it is admin-level |
 |---|---|
 | `core.system.backup` | Full export of all data including credentials; importing a backup |
 | `core.system.reset` | Deleting any data area including accounts and roles |
 | `core.privacy.export` | Reads all data about a person from every module |
+| `core.system.database` | Reads every table and, after re-authentication, changes any data by field or SQL ([database browser](/en/docs/database)) |
 | `core.users.impersonate` | Acts with other people’s permissions and data |
 
 `core.modules.install` is privileged as well: only administrators may install modules, because module code runs with full privileges (see [Managing modules](/en/docs/module-management)). An administrator is anyone who effectively holds all core permissions – the “Administrator” role always does.
@@ -166,6 +167,7 @@ This reference lists all core permissions, grouped by topic. The permissions of 
 | `core.system.backup` | Export and import backups (admin-level) |
 | `core.system.reset` | Reset data areas (admin-level) |
 | `core.privacy.export` | GDPR data export (admin-level) |
+| `core.system.database` | [Database browser](/en/docs/database): view tables, read-only SQL; edit after unlocking (admin-level) |
 | `core.maintenance.access` | Sign in and work during maintenance, switch [maintenance mode](/en/docs/maintenance) |
 
 ## Recommendations

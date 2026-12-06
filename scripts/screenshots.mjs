@@ -458,6 +458,120 @@ async function shoot(browser, locale) {
 
 	if (want('32')) await shootMaintenance(browser, locale);
 	if (want('33')) await shootSso(browser, locale);
+	if (want('34')) await shootDatabase(browser, locale);
+}
+
+// Database browser (core with /admin/database). Unlocks with the admin password; an edited
+// field is always restored, editing is locked again at the end.
+async function shootDatabase(browser, locale) {
+	const admin = await openSession(browser, locale);
+	const { page, go } = admin;
+	await go('/admin/database?t=public.permission&sort=key');
+	if (!(await page.locator('[role="grid"]').count())) {
+		console.warn('database browser not available – skipping 34*');
+		await admin.context.close();
+		return;
+	}
+	/** [row, col] of the cell in `column` whose row contains `match` in column `byColumn`. */
+	const cellOf = (column, byColumn, match) =>
+		page.evaluate(
+			([column, byColumn, match]) => {
+				const heads = [...document.querySelectorAll('[role="grid"] thead th')].map((th) =>
+					(th.querySelector('a')?.textContent ?? '').trim()
+				);
+				const col = heads.indexOf(column) - 1; // first column = row numbers
+				const by = heads.indexOf(byColumn) - 1;
+				const rows = document.querySelectorAll('[role="grid"] tbody tr');
+				for (let r = 0; r < rows.length; r++) {
+					const v = rows[r].querySelector(`[data-cell="${r}:${by}"]`)?.textContent?.trim();
+					if (v === match) return `${r}:${col}`;
+				}
+				return null;
+			},
+			[column, byColumn, match]
+		);
+	const unlockLabel = L(locale, 'Bearbeitung freigeben', 'Unlock editing');
+	const lockButton = page.getByRole('button', { name: L(locale, 'Sperren', 'Lock'), exact: true });
+	const lock = async () => {
+		if (await lockButton.count()) {
+			await lockButton.click();
+			await page.getByRole('button', { name: unlockLabel }).first().waitFor();
+		}
+	};
+	try {
+		await lock(); // left over from an aborted run
+		await page.locator('[data-cell="3:2"]').click();
+		await save(page, locale, '34-database-browse', '/admin/database?t=public.permission');
+
+		await page.getByRole('button', { name: unlockLabel }).first().click();
+		await page.getByRole('dialog').waitFor();
+		await save(page, locale, '34b-database-unlock', '/admin/database');
+		await page.locator('#db-unlock-password').fill(PASSWORD);
+		await page.getByRole('dialog').getByRole('button', { name: unlockLabel }).click();
+		await lockButton.waitFor();
+
+		await go('/admin/database?t=public.role&sort=name');
+		const roleName = 'Redaktion';
+		const at = await cellOf('description', 'name', roleName);
+		if (!at) throw new Error(`role ${roleName} not found`);
+		const cell = page.locator(`[data-cell="${at}"]`);
+		const original = (await cell.innerText()).trim();
+		const changed = L(locale, 'Inhalte pflegen, PDFs erzeugen und Newsletter versenden', 'Maintain content, create PDFs and send newsletters');
+		const input = cell.locator('input');
+		const restore = async () => {
+			if ((await cell.innerText()).trim() === original) return;
+			await cell.click();
+			await page.keyboard.press('F2');
+			await input.fill(original);
+			await input.press('Enter');
+			await page.waitForFunction(([sel, v]) => document.querySelector(sel)?.textContent?.trim() === v, [`[data-cell="${at}"]`, original]);
+		};
+		try {
+			await saveAnim(page, locale, '34f-database-edit-anim', '/admin/database?t=public.role', [
+				() => cell.click(),
+				async () => {
+					await cell.dblclick();
+					return 1100;
+				},
+				async () => {
+					await input.fill(changed);
+					return 1500;
+				},
+				async () => {
+					await input.press('Enter');
+					await page.waitForFunction(([sel, v]) => document.querySelector(sel)?.textContent?.trim() === v, [`[data-cell="${at}"]`, changed]);
+					return 2500;
+				}
+			]);
+			await restore();
+			await cell.dblclick();
+			await input.fill(changed);
+			await save(page, locale, '34c-database-edit', '/admin/database?t=public.role');
+			await input.press('Escape');
+		} finally {
+			await restore().catch((e) => console.warn(`could not restore role description: ${e.message}`));
+		}
+
+		await go('/admin/database?t=public.user_role');
+		await page.getByRole('tab', { name: L(locale, 'Struktur', 'Structure') }).click();
+		await save(page, locale, '34d-database-structure', '/admin/database?t=public.user_role');
+
+		await page.getByRole('tab', { name: 'SQL' }).click();
+		await page.locator('textarea').fill(
+			L(
+				locale,
+				'SELECT r.name AS rolle, count(ur.user_id) AS konten\nFROM public.role r\nLEFT JOIN public.user_role ur ON ur.role_id = r.id\nGROUP BY r.name\nORDER BY konten DESC, rolle',
+				'SELECT r.name AS role, count(ur.user_id) AS accounts\nFROM public.role r\nLEFT JOIN public.user_role ur ON ur.role_id = r.id\nGROUP BY r.name\nORDER BY accounts DESC, role'
+			)
+		);
+		await page.keyboard.press('Control+Enter');
+		await page.locator('table').last().waitFor();
+		await save(page, locale, '34e-database-sql', '/admin/database');
+	} finally {
+		await go('/admin/database');
+		await lock().catch((e) => console.warn(`could not lock editing: ${e.message}`));
+		await admin.context.close();
+	}
 }
 
 // Sign-in via external providers (core ≥ PR #15). Fake client IDs; switched off again afterwards.

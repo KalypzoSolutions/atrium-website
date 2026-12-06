@@ -533,5 +533,65 @@
 		"caption_de": "Discord-Server-ID und Zuordnung von Serverrollen-IDs zu Rollen in Atrium.",
 		"caption_en": "Discord server ID and the mapping of server role IDs to roles in Atrium.",
 		"route": "/admin/settings/login"
+	},
+	{
+		"file": "34-database-browse.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Datenbank-Browser",
+		"title_en": "Database browser",
+		"caption_de": "Links alle Schemas und Tabellen (Schloss = nur lesbar), rechts das Raster mit Zeilennummern, Spaltentyp und Schlüssel-Symbol für den Primärschlüssel. Ein Klick wählt ein Feld; die Statusleiste unten zeigt Spalte, Typ und den vollständigen Wert.",
+		"caption_en": "All schemas and tables on the left (lock = read-only), the grid with row numbers, column type and a key icon for the primary key on the right. A click selects a field; the status bar at the bottom shows column, type and the full value.",
+		"route": "/admin/database?t=public.permission"
+	},
+	{
+		"file": "34b-database-unlock.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Bearbeitung freigeben",
+		"title_en": "Unlocking editing",
+		"caption_de": "Vor der ersten Änderung bestätigen Sie mit Ihrem Passwort (und ggf. dem 2FA-Code). Die Freigabe gilt 30 Minuten.",
+		"caption_en": "Before the first change you confirm with your password (and 2FA code if enabled). The unlock lasts 30 minutes.",
+		"route": "/admin/database"
+	},
+	{
+		"file": "34c-database-edit.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Ein Feld bearbeiten",
+		"title_en": "Editing a field",
+		"caption_de": "Nach der Freigabe: Doppelklick, Enter oder F2 öffnet das Feld. Oben rechts läuft die Restzeit der Freigabe, daneben „Sperren“.",
+		"caption_en": "After unlocking: double-click, Enter or F2 opens the field. The remaining unlock time runs at the top right, next to “Lock”.",
+		"route": "/admin/database?t=public.role"
+	},
+	{
+		"file": "34d-database-structure.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Struktur einer Tabelle",
+		"title_en": "Table structure",
+		"caption_de": "Reiter „Struktur“: Spalten mit Typ, NULL erlaubt, Primärschlüssel und Verweisen auf andere Tabellen.",
+		"caption_en": "“Structure” tab: columns with type, nullable, primary key and references to other tables.",
+		"route": "/admin/database?t=public.user_role"
+	},
+	{
+		"file": "34e-database-sql.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "SQL-Konsole",
+		"title_en": "SQL console",
+		"caption_de": "Reiter „SQL“: Abfrage eingeben und mit Strg+Enter ausführen. Ohne Freigabe nur lesend; „Schreibend ausführen“ wird erst nach der Freigabe aktiv.",
+		"caption_en": "“SQL” tab: enter a query and run it with Ctrl+Enter. Read-only without an unlock; “Run with write access” only becomes available after unlocking.",
+		"route": "/admin/database"
+	},
+	{
+		"file": "34f-database-edit-anim.webp",
+		"width": 1440,
+		"height": 900,
+		"title_de": "Ein Feld ändern (Ablauf)",
+		"title_en": "Changing a field (walkthrough)",
+		"caption_de": "Feld anklicken, doppelklicken, neuen Wert eintippen, mit Enter speichern.",
+		"caption_en": "Click the field, double-click, type the new value, save with Enter.",
+		"route": "/admin/database?t=public.role"
 	}
 ]
