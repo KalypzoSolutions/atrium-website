@@ -38,7 +38,7 @@ The system role **Administrator** holds every registered permission explicitly (
 
 - Only someone who holds a permission can grant it – for roles as well as API keys.
 - The **last active administrator** can't be deactivated, deleted or stripped of the role.
-- **Admin-equivalent permissions** can only be granted by administrators: `core.system.backup`, `core.system.reset`, `core.privacy.export` and `core.users.impersonate`. Role management marks them with an "admin-equivalent" badge.
+- **Admin-equivalent permissions** can only be granted by administrators: `core.system.backup`, `core.system.reset`, `core.system.database`, `core.privacy.export` and `core.users.impersonate`. Role management marks them with an "admin-equivalent" badge.
 - API keys never get more than the intersection of their scopes and the owner's permissions (see [REST API](/en/docs/api)).
 
 ## Security headers and CSRF

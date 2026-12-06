@@ -38,7 +38,7 @@ Die Systemrolle **Administrator** besitzt konkret alle registrierten Berechtigun
 
 - Rechte vergeben kann nur, wer sie selbst besitzt – für Rollen wie für API-Keys.
 - Der **letzte aktive Administrator** kann weder deaktiviert noch gelöscht noch seiner Rolle beraubt werden.
-- **Admin-gleiche Rechte** vergeben nur Administratoren: `core.system.backup`, `core.system.reset`, `core.privacy.export` und `core.users.impersonate`. Sie sind in der Rollenverwaltung mit dem Badge „Admin-gleich“ markiert.
+- **Admin-gleiche Rechte** vergeben nur Administratoren: `core.system.backup`, `core.system.reset`, `core.system.database`, `core.privacy.export` und `core.users.impersonate`. Sie sind in der Rollenverwaltung mit dem Badge „Admin-gleich“ markiert.
 - API-Keys erhalten nie mehr als die Schnittmenge aus Scopes und Rechten des Besitzers (siehe [REST-API](/de/docs/api)).
 
 ## Security-Header und CSRF
